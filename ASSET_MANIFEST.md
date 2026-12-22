@@ -1,22 +1,24 @@
-# Cinematic assets
+# Website assets
 
-Approved Flow sources are identified by their original filename or unique suffix. The website ships only the optimized derivatives in `public/film/`. The original uploads remain in the owner's Library.
+## Films
 
-| MP4 | Source | Still |
+The owner's approved archive contains Scene 1 through Scene 6. The originals and private high-bitrate masters stay outside this repository. [Restoration](RESTORATION.md) records sizes, sampling and regeneration.
+
+| Shot | Purpose | Poster in public/film |
 | --- | --- | --- |
-| 1 | e991655b.mp4 | Golden Alpine Castle and Waterfall |
-| 2 | asdasfdsdfsdf.mp4 | Continuous bridge approach, shares the opening fallback |
-| 3 | a13e9000.mp4 | First courtyard frames of the corrected 10-second take |
-| 4 | d3a9197f.mp4 | Valley at 7.8 s |
-| 5 | b9534e93.mp4 | Battle at 4 s |
-| 6 | f6cc3297.mp4 | Sunlit Emerald Castle Valley |
+| 1 | Approach | 1.webp, original golden valley |
+| 2 | Bridge and gate | 2.webp, restored opening frame used behind training |
+| 3 | Courtyard | 3.webp |
+| 4 | Atlas reveal | 4.webp |
+| 5 | Defenses | 5.webp |
+| 6 | Sunset | 6.webp |
 
-The original game title was masked from `public/assets/ui/realm.webp` as `crest.webp`. The Play control and painted tower, region and enemy illustrations are the existing game assets. The level-one 3D studies in `src/models/miniature.ts` are made for this site. The footage illustrates the setting, not captured gameplay.
+Each shot has a silent full HD MP4 in `public/film/` and a 640×360 copy in `public/film/mobile/`. Both are 24 fps H.264. Use a single contiguous video track, one mdat, fast-start metadata, eight-frame closed GOPs, no B frames, 192 samples (240 for shot 3). The custom reader checks that layout and falls back to native video. The cinematic shots depict the setting. The playable board runs separately.
 
-The 640×360 sources were lightly denoised, sharpened and color adjusted, then encoded for short seeks. No generated audio tracks are shipped. Reproduce each MP4 with FFmpeg, substituting the approved input and output filenames.
+## Artwork and sound
 
-```sh
-ffmpeg -i input.mp4 -an -vf 'fps=15,hqdn3d=1.1:0.8:2:1.5,unsharp=5:5:0.5:3:3:0,eq=contrast=1.035:saturation=1.08' -c:v libx264 -preset medium -threads 4 -crf 25 -g 12 -bf 2 -pix_fmt yuv420p -movflags +faststart output.mp4
-```
-
-For higher resolution replacements, retain the framing, update the poster and review the bridge cut and mobile crops. Check for a video-only stream with ffprobe.
+- The site's game crest in `public/film/crest.webp` comes from the realm title. `public/assets/ui/` contains the original crown, Play control, mode and market illustrations, medal and relic frame.
+- The existing painted assets in `public/assets/towers/` cover eight families with 40 base and 48 specialized forms. The class and path names follow the game catalog. The **empty workshop backdrop** at `public/assets/arsenal/workbench.webp` was generated for this site. The tower and all readable controls are separate layers.
+- `public/assets/art/` contains the four original region paintings. The battle uses the forest's 880 × 443 coordinate system. The keep, open gate, closed gate and pad in `public/assets/battle/` are copies of fort3, gate, closed and pad from the owner's game public/royal directory. Build targets and enemies are positioned in those same map coordinates. `public/assets/creatures/` holds the original 5 bosses, 6 regional creatures and 8 ordinary enemies.
+- Cinzel and Source Sans 3 ship locally through Fontsource. See `public/fonts-licenses.txt` for the OFL notices.
+- `src/core/audio.ts` creates filtered noise on demand. No music, tonal notification samples, instruments, singing or Flow audio.

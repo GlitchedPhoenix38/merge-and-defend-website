@@ -1,7 +1,9 @@
+import { mountArsenal } from './sections/arsenal';
+import { mountBattle } from './sections/defend';
 import { journey } from './journey';
 import { SoundBed } from './core/audio';
-import { TOWERS, towerSprite, type PathId } from './data/towers';
-import { BOSSES, REGIONAL_ENEMIES } from './data/creatures';
+import { TOWERS, towerSprite } from './data/towers';
+import { BOSSES, REGIONAL_ENEMIES, ENEMIES } from './data/creatures';
 import { REGIONS } from './data/regions';
 
 const sound = new SoundBed();
@@ -20,9 +22,22 @@ function mark(parent: HTMLElement, index: number) {
 }
 const mute = el('mute');
 mute.onclick = async () => {
-  const on = await sound.toggle();
-  mute.setAttribute('aria-pressed', String(on));
-  mute.title = on ? 'Turn sound off' : 'Enable environmental sounds';
+  const notice = el('audio-note');
+  const button = mute as HTMLButtonElement;
+  if (button.getAttribute('aria-busy') === 'true') return;
+  button.setAttribute('aria-busy', 'true');
+  notice.hidden = true;
+  try {
+    const on = await sound.toggle();
+    mute.setAttribute('aria-pressed', String(on));
+    mute.title = on ? 'Turn sound off' : 'Enable environmental sounds';
+  } catch {
+    notice.textContent = 'Sound unavailable on this device.';
+    notice.hidden = false;
+    window.setTimeout(() => (notice.hidden = true), 4000);
+  } finally {
+    button.removeAttribute('aria-busy');
+  }
 };
 const board = el('merge-slots');
 let selected = -1;
@@ -31,7 +46,7 @@ const classes = [0, 1, 0, 3, 1];
 function paintBoard() {
   board.querySelectorAll('button').forEach((b, i) => {
     const def = TOWERS[classes[i]];
-    b.innerHTML = `<img draggable="false" src="${towerSprite(def, levels[i])}" alt="">${def.name}<small>Lv. ${levels[i]}</small>`;
+    b.innerHTML = `<img loading="lazy" draggable="false" src="${towerSprite(def, levels[i])}" alt="">${def.name}<small>Lv. ${levels[i]}</small>`;
   });
   mark(board, selected);
   el('merge-level').textContent = String(Math.max(...levels));
@@ -42,12 +57,7 @@ function choose(i: number) {
   let hint = 'Choose a matching pair.';
   if (a < 0) {
     selected = i;
-    hint =
-      'Select another ' +
-      TOWERS[classes[i]].name +
-      ' at level ' +
-      levels[i] +
-      '.';
+    hint = 'Select another ' + TOWERS[classes[i]].name + ' at level ' + levels[i] + '.';
   } else if (a !== i) {
     if (classes[a] !== classes[i] || levels[a] !== levels[i])
       hint = 'Match both the class and level.';
@@ -55,13 +65,17 @@ function choose(i: number) {
     else {
       levels[i]++;
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const from = board.children[a], to = board.children[i];
+        const from = board.children[a],
+          to = board.children[i];
         const dx = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
-        to.animate([
-          { transform: 'translateX(' + dx + 'px) scale(.85)' },
-          { transform: 'scale(1.1)', offset: .7 },
-          { transform: 'scale(1)' }
-        ], { duration: 360, easing: 'ease-out' });
+        to.animate(
+          [
+            { transform: 'translateX(' + dx + 'px) scale(.85)' },
+            { transform: 'scale(1.1)', offset: 0.7 },
+            { transform: 'scale(1)' },
+          ],
+          { duration: 360, easing: 'ease-out' },
+        );
       }
       // Supply a matching reinforcement so the tutorial can always be completed.
       levels[a] = levels[i];
@@ -102,173 +116,126 @@ el('merge-reset').onclick = () => {
 };
 paintBoard();
 
-let tower = 0,
-  level = 1,
-  path: PathId = 'base';
-let updateModel: (() => void) | undefined;
-const paths: PathId[] = ['base', 'A', 'B'];
-function inspect() {
-  const def = TOWERS[tower];
-  if (level < 3) path = 'base';
-  el('ins-name').textContent = def.name;
-  el('ins-role').textContent = def.role;
-  el('ins-level-text').textContent = 'Level ' + level + ' of 5';
-  const img = el('ins-image') as HTMLImageElement;
-  img.src = towerSprite(def, level, path);
-  img.alt = def.name + ' level ' + level;
-  mark(el('class-picker'), tower);
-  mark(el('ins-levels'), level - 1);
-  mark(el('ins-paths'), paths.indexOf(path));
-  el('ins-paths')
-    .querySelectorAll('button')
-    .forEach((b, i) => {
-      b.disabled = level < 3;
-      b.textContent = i ? def.paths[i - 1] : 'Base';
-    });
-  updateModel?.();
-}
-TOWERS.forEach((def, i) =>
-  button(
-    el('class-picker'),
-    `<img src="${towerSprite(def, 1)}" alt="">${def.name}`,
-    () => {
-      tower = i;
-      inspect();
-    },
-  ),
-);
-for (let i = 1; i <= 5; i++)
-  button(el('ins-levels'), String(i), () => {
-    level = i;
-    inspect();
-  }).setAttribute('aria-label', 'Level ' + i);
-paths.forEach((p) =>
-  button(el('ins-paths'), '', () => {
-    path = p;
-    inspect();
-  }),
-);
-inspect();
+mountArsenal(el('armory'), sound);
+mountBattle(el('skirmish'), sound);
 
+const menu = el('menu'),
+  nav = el('chapters');
+function expand(open: boolean) {
+  nav.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+}
+menu.onclick = () => {
+  const opening = !nav.classList.contains('open');
+  expand(opening);
+  if (opening) nav.querySelector('a')!.focus({ preventScroll: true });
+};
+document.addEventListener('click', (e) => {
+  if (!menu.contains(e.target as Node)) expand(false);
+});
+document.addEventListener('focusin', (e) => {
+  if (!(e.target as Element).closest('header')) expand(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) {
+    expand(false);
+    menu.focus();
+  }
+});
+
+const map = el('map'),
+  legend = el('world-legend');
 function region(i: number) {
   const r = REGIONS[i];
-  el('map').innerHTML =
-    `<img src="${r.art}" alt=""><div><h3>${r.name}</h3><ol start="${i * 5 + 1}">${r.levels.map((l) => '<li>' + l + '</li>').join('')}</ol></div>`;
-  mark(el('world-legend'), i);
+  map.innerHTML = `<img src="${r.art}" alt="" loading="lazy"><div><h3>${r.name}</h3>
+  <ol start="${5 * i + 1}">${r.levels.map((name, n) => `<li><span>${String(5 * i + n + 1).padStart(2, '0')}</span>${name}</li>`).join('')}</ol></div>`;
+  mark(legend, i);
 }
 REGIONS.forEach((r, i) =>
-  button(
-    el('world-legend'),
-    `<img loading="lazy" src="${r.art}" alt="">${r.name}`,
-    () => region(i),
-  ),
+  button(legend, r.name, () => {
+    region(i);
+    sound.play('stone', 0.5);
+  }),
 );
 region(0);
-const fillBestiary = (elId: string, list: typeof BOSSES) => {
-  const ul = document.getElementById(elId);
-  if (!ul) return;
-  list.forEach((cr) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<img src="${cr.src}" alt="${cr.name}" loading="lazy" decoding="async"><span>${cr.name}</span>`;
-    ul.appendChild(li);
-  });
-};
-fillBestiary('boss-row', BOSSES);
-fillBestiary('regional-row', REGIONAL_ENEMIES);
 
-function nearby(node: Element, load: () => Promise<void>) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        observer.disconnect();
-        void load();
-      }
-    },
-    { rootMargin: '350px' },
+const groups = [BOSSES, REGIONAL_ENEMIES, ENEMIES];
+const habitat = [
+  'Enchanted Forest',
+  'Enchanted Forest',
+  'Venom Marshes',
+  'Emberlands',
+  'Shadowfall Kingdom',
+  'Shadowfall Kingdom',
+];
+const roster = el('creatures');
+function family(g: number) {
+  mark(el('families'), g);
+  roster.replaceChildren();
+  function show(i: number) {
+    const item = groups[g][i];
+    mark(roster, i);
+    const tag = g === 1 ? habitat[i] : g === 0 ? 'Boss' : 'Enemy';
+    el('profile').innerHTML =
+      `<img loading="lazy" src="${item.src}" alt=""><h3>${item.name}</h3><p>${tag}</p>`;
+  }
+  groups[g].forEach((cr, i) =>
+    button(roster, `<img loading="lazy" src="${cr.src}" alt="${cr.name}">`, () => {
+      show(i);
+      sound.play('select');
+    }),
   );
-  observer.observe(node);
+  show(0);
 }
-const art = document.querySelector<HTMLElement>('.ins-art')!;
-const battle = el('battle');
-function fallback() {
-  el('fallback').hidden = false;
-  document.querySelector<HTMLElement>('.defend-ui')!.hidden = true;
-  el('pads').hidden = true;
-}
-if (
-  (navigator as Navigator & { connection?: { saveData: boolean } }).connection
-    ?.saveData
-)
-  fallback();
-else {
-  nearby(art, async () => {
-    try {
-      const { display } = await import('./display');
-      const model = display(art, sound);
-      updateModel = () => model.select(TOWERS[tower], level, path);
-      updateModel();
-      art.querySelector('canvas')!.addEventListener('webglcontextlost', () => {
-        el('view-toggle').hidden = true;
-        el('turn-hint').hidden = true;
-        updateModel = undefined;
-      });
-    } catch {
-      art.classList.remove('ready');
-    }
+['Bosses', 'Regional creatures', 'Enemies'].forEach((label, i) =>
+  button(el('families'), label, () => family(i)),
+);
+family(0);
+
+const entries = [
+  [
+    'Campaign',
+    'campaign',
+    'Defend twenty routes across four regions. Start at Woodland Bend and fight your way to Shadowfall Keep.',
+  ],
+  [
+    'Infinite',
+    'infinite',
+    'Hold out against endless waves. Each new run is a chance to beat your record.',
+  ],
+  ['Royal Market', 'market', 'Spend crowns on relics and permanent upgrades between battles.'],
+  [
+    'Relics',
+    'legendary',
+    'Visit the Treasury to equip relics and check the bonuses they give your defenses.',
+  ],
+  [
+    'Achievements',
+    'badge0',
+    'Track challenges, achievements and your battle statistics in the Hall of Glory.',
+  ],
+];
+const list = el('legacy-list');
+function entry(i: number) {
+  list.querySelectorAll('button').forEach((b, j) => {
+    b.setAttribute('aria-expanded', String(i === j));
+    (b.nextElementSibling as HTMLElement).hidden = i !== j;
   });
-  nearby(battle, async () => {
-    try {
-      const { demo } = await import('./display');
-      const game = demo(battle, sound, (s) => {
-        el('d-wave').textContent = String(s.wave);
-        el('d-enemies').textContent = String(s.enemies);
-        el('d-hp').textContent = String(s.hp);
-      });
-      let active = 0;
-      const picker = el('defend-picker');
-      TOWERS.slice(0, 4).forEach((d, i) =>
-        button(
-          picker,
-          `<img loading="lazy" src="${towerSprite(d, 1)}" alt="">${d.name}`,
-          () => {
-            active = i;
-            game.select(d.id);
-            mark(picker, i);
-          },
-        ),
-      );
-      mark(picker, 0);
-      const pads = [0, 1, 2].map((i) =>
-        button(el('pads'), '+', () => {
-          game.setActive(true);
-          game.place(i);
-          pads[i].textContent = '↻';
-          pads[i].setAttribute(
-            'aria-label',
-            'Replace ' + TOWERS[active].name + ' at spot ' + (i + 1),
-          );
-        }),
-      );
-      function resetPads() {
-        game.setActive(false);
-        el('d-enemies').textContent = '0';
-        pads.forEach((b, i) => {
-          b.textContent = '+';
-          b.setAttribute('aria-label', 'Build at spot ' + (i + 1));
-        });
-      }
-      game.onDefeat = resetPads;
-      resetPads();
-      el('defend-reset').onclick = () => {
-        game.reset();
-        resetPads();
-      };
-      battle
-        .querySelector('canvas')!
-        .addEventListener('webglcontextlost', fallback);
-    } catch {
-      fallback();
-    }
-  });
+  const [, asset] = entries[i];
+  el('treasury').innerHTML =
+    `<img loading="lazy" alt="" src="./assets/ui/${asset}.webp">` +
+    (i === 3 ? '<img class="relic" src="./assets/ui/crown.webp" alt="">' : '');
 }
+entries.forEach(([name, , copy], i) => {
+  const b = button(list, name, () => {
+    entry(i);
+    sound.play('select');
+  });
+  const p = document.createElement('p');
+  p.textContent = copy;
+  p.id = 'legacy-' + i;
+  b.setAttribute('aria-controls', p.id);
+  list.append(p);
+});
+entry(0);
 journey();

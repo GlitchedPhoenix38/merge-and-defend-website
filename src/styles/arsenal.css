@@ -1,0 +1,265 @@
+#armory {
+  --brass: #e5ba6b;
+  --etch: #aa874a88;
+  --ivory: #fff1cc;
+  color: var(--ivory);
+  max-width: 1180px;
+  margin-inline: auto;
+  text-align: left;
+  container-type: inline-size;
+}
+
+#armory button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#armory button:focus-visible {
+  outline: 2px solid #fff6cd;
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+#class-picker, #ins-paths {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+#armory :is(#class-picker, #ins-paths) button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 8px 0 12px;
+  gap: 6px;
+  font-size: clamp(12px, 1.37cqw, 15px);
+  font-weight: 600;
+  line-height: 1.22;
+  color: #dfdfcb;
+}
+
+#armory :is(#class-picker, #ins-paths) [aria-pressed=true] {
+  background: linear-gradient(transparent, #22634699);
+  color: #ffdc8c;
+  box-shadow: inset 0 -2px var(--brass);
+}
+
+#armory :is(#class-picker, #ins-paths) [aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--brass);
+  bottom: -3px;
+  transform: rotate(45deg);
+  z-index: 1;
+}
+
+#armory :is(#class-picker, #ins-paths) img {
+  width: min(8.5cqw, 90px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px #0008);
+  pointer-events: none;
+}
+
+#inspector {
+  display: grid;
+  grid-template-columns: 58% 42%;
+  position: relative;
+  border-block: 1px solid var(--etch);
+  background: radial-gradient(ellipse at 82% 10%, #163c31, #071914 75%);
+}
+
+#inspector .workbench {
+  position: relative;
+  min-height: clamp(370px, 39cqw, 470px);
+  background: url('/assets/arsenal/workbench.webp') center / cover;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  box-shadow: inset 0 -14px 25px -14px #1e0e00;
+}
+
+#inspector .workbench:active { cursor: grabbing; }
+
+#armory .workbench button {
+  position: absolute;
+  top: 38%;
+  width: 48px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(90deg, #0a180ede, transparent);
+  color: var(--ivory);
+}
+
+#armory .workbench button:last-child {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+#armory .workbench svg {
+  width: 20px;
+  fill: currentColor;
+  filter: drop-shadow(0 1px 2px #31210e);
+}
+
+#inspector .specimen {
+  position: absolute;
+  bottom: 19%;
+  height: min(63%, 310px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-shadow: 1px 1px 3px #000;
+}
+
+#inspector .specimen::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 72% -22% -6% -10%;
+  background: radial-gradient(ellipse, #1f0e03 16%, #301803bd 40%, transparent 70%);
+}
+
+#ins-image {
+  width: auto;
+  height: 100%;
+  max-width: 60cqw;
+  object-fit: contain;
+  object-position: bottom;
+  transform-origin: 50% 98%;
+  filter: drop-shadow(4px 5px 3px #3b1c0188);
+}
+
+#inspector .blueprint {
+  padding: 26px clamp(20px, 3.5cqw, 44px);
+  align-self: center;
+}
+
+#ins-name {
+  font: 700 clamp(30px, 4.2cqw, 52px)/1.18 var(--display, Georgia, serif);
+  color: var(--ivory);
+  margin: 0;
+}
+
+#ins-role {
+  font-size: clamp(14px, 1.52cqw, 17px);
+  line-height: 1.4;
+  min-height: 2.8em;
+  color: #e2ebdb;
+  margin: 6px 0 0;
+}
+
+#inspector .ins-caption {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  line-height: 1.3;
+  margin: clamp(14px, 1.9cqw, 22px) 0 9px;
+  color: var(--brass);
+  font-weight: 700;
+}
+
+#ins-unlock {
+  text-transform: none;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: #d0d6c0;
+}
+
+#ins-levels {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  background: linear-gradient(var(--etch), var(--etch)) center/92% 1px no-repeat;
+}
+
+#armory #ins-levels button {
+  position: relative;
+  width: 45px;
+  height: 45px;
+  isolation: isolate;
+  font: 700 20px/1 Georgia, serif;
+}
+
+#ins-levels button::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  background: #113127;
+  border: 1px solid #a69163;
+  transform: rotate(45deg);
+  z-index: -1;
+}
+
+#armory #ins-levels [aria-pressed=true] { color: #36230d; }
+#ins-levels [aria-pressed=true]::before {
+  background: linear-gradient(135deg,#fff0ab, #dfa446);
+  box-shadow: 0 0 0 2px #142421, 0 0 0 3px var(--brass);
+}
+
+#ins-paths {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--etch);
+}
+
+#armory #ins-paths button {
+  font-size: clamp(12px, 1.28cqw, 14px);
+  min-height: calc(4.7em + 48px);
+  padding-inline: 5px;
+}
+
+#armory #ins-paths img { width: 48px; }
+#armory #ins-paths button:disabled { cursor: default; color: #bdc6b9; }
+#ins-paths button:disabled img { opacity: .57; }
+
+@media (hover: hover) {
+  #armory :is(#class-picker, #ins-paths) button:enabled:hover,
+  #armory .workbench button:hover { color: #ffce71; }
+  #ins-levels button:hover::before { border-color: var(--ivory); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #armory :is(#class-picker, #ins-paths) img { transition: transform .2s ease; }
+  #armory :is(#class-picker, #ins-paths) button:enabled:hover img { transform: translateY(-3px); }
+}
+
+@container (max-width: 795px) {
+  #inspector { grid-template-columns: 53% 47%; }
+  #inspector .blueprint { padding: 16px; }
+  #inspector .workbench { min-height: 335px; }
+  #inspector .ins-caption { font-size: 10px; margin-block: 12px 6px; }
+  #armory #ins-paths img { width: 40px; }
+  #armory #ins-paths button { min-height: 94px; }
+  #armory #class-picker button { font-size: 11px; }
+}
+
+@container (max-width: 635px) {
+  #inspector { display: block; }
+  #inspector .blueprint { padding: 16px clamp(12px, 5cqw, 32px) 22px; }
+  #inspector .workbench { min-height: 0; height: min(62cqw, 320px); }
+  #inspector .specimen { height: 68%; bottom: 16%; }
+  #class-picker { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  #armory #class-picker button { padding-block: 4px 7px; gap: 2px; }
+  #armory #class-picker img { width: clamp(40px, 13cqw, 58px); }
+  #ins-name { font-size: 28px; }
+  #ins-role { margin-top: 2px; font-size: 14px; }
+  #ins-unlock { font-size: 11px; }
+  #armory #ins-paths button { padding-block: 4px 6px; min-height: 86px; }
+  #ins-levels { max-width: 370px; }
+}

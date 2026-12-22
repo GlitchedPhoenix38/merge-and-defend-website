@@ -8,36 +8,37 @@
 import { rng } from './math';
 
 type Kind =
-  | 'wind'
-  | 'fire'
-  | 'stone'
-  | 'place'
-  | 'merge'
-  | 'shot'
-  | 'hit'
-  | 'arrow'
-  | 'ui'
-  | 'select';
+  'wind' | 'fire' | 'stone' | 'place' | 'merge' | 'shot' | 'hit' | 'arrow' | 'ui' | 'select';
 
 export class SoundBed {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noise: AudioBuffer | null = null;
-  private wind: { src: AudioBufferSourceNode; gain: GainNode; filter: BiquadFilterNode } | null = null;
+  private wind: { src: AudioBufferSourceNode; gain: GainNode; filter: BiquadFilterNode } | null =
+    null;
   enabled = false;
 
   /** Called from the mute button only. */
   async toggle(): Promise<boolean> {
     if (!this.ctx) {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return false;
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AC) throw Error('No audio output');
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0;
       this.master.connect(this.ctx.destination);
       this.noise = this.makeNoise();
     }
-    await this.ctx.resume();
+    // Some devices never settle resume() when there is no audio output.
+    if (!this.enabled && this.ctx.state !== 'running') {
+      await Promise.race([
+        this.ctx.resume(),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 1400)),
+      ]);
+      if (this.ctx.state === 'suspended') throw Error('Audio suspended');
+    }
     this.enabled = !this.enabled;
     const now = this.ctx.currentTime;
     this.master!.gain.cancelScheduledValues(now);
@@ -128,7 +129,14 @@ export class SoundBed {
     }
   }
 
-  private burst(t: number, dur: number, f0: number, f1: number, level: number, type: BiquadFilterType) {
+  private burst(
+    t: number,
+    dur: number,
+    f0: number,
+    f1: number,
+    level: number,
+    type: BiquadFilterType,
+  ) {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;
@@ -147,7 +155,7 @@ export class SoundBed {
   }
 
   private thump(t: number, hz: number, dur: number, level: number) {
-    this.burst(t, dur, hz * 2, hz * .65, level, 'lowpass');
+    this.burst(t, dur, hz * 2, hz * 0.65, level, 'lowpass');
   }
 
   private click(t: number) {

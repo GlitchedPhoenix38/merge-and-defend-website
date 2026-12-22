@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#101c22" />
+    <meta name="theme-color" content="#081b19" />
     <title>Merge &amp; Defend · Build. Merge. Defend the Kingdom.</title>
     <meta
       name="description"
@@ -18,7 +18,10 @@
       content="An interactive journey into the world of Merge & Defend: merge towers, explore the arsenal, travel the four regions and defend the kingdom."
     />
     <meta property="og:url" content="https://merge-and-defend-website.vercel.app/" />
-    <meta property="og:image" content="https://merge-and-defend-website.vercel.app/assets/brand/og-card.webp" />
+    <meta
+      property="og:image"
+      content="https://merge-and-defend-website.vercel.app/assets/brand/og-card.webp"
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,7 +30,10 @@
       name="twitter:description"
       content="An interactive journey into the world of Merge & Defend, a fantasy tower defense game."
     />
-    <meta name="twitter:image" content="https://merge-and-defend-website.vercel.app/assets/brand/og-card.webp" />
+    <meta
+      name="twitter:image"
+      content="https://merge-and-defend-website.vercel.app/assets/brand/og-card.webp"
+    />
     <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg" />
     <link rel="stylesheet" href="./src/styles/site.css" />
   </head>
@@ -39,20 +45,43 @@
         <img src="./assets/ui/crown.webp" alt="" width="34" height="24" />
         <span class="brand-name">Merge &amp; Defend</span>
       </a>
-      <nav class="nav" aria-label="Chapters">
+      <nav class="nav" id="chapters" aria-label="Chapters">
         <a href="#merge" data-chapter="1">Merge</a>
         <a href="#arsenal" data-chapter="2">Arsenal</a>
         <a href="#worlds" data-chapter="3">Worlds</a>
         <a href="#defend" data-chapter="4">Defend</a>
+        <a href="#bestiary">Bestiary</a>
         <a href="#legacy" data-chapter="5">Legacy</a>
       </nav>
       <div class="top-actions">
-        <button id="mute" type="button" aria-pressed="false" title="Sound is off until you enable it">
-          <span class="sr-only">Toggle sound</span>
-          <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M17 9l4 6M21 9l-4 6" /></svg>
-          <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M17 8a5 5 0 0 1 0 8" /><path d="M19 5.5a9 9 0 0 1 0 13" /></svg>
+        <button id="menu" aria-label="Chapter menu" aria-expanded="false" aria-controls="chapters">
+          <span></span>
         </button>
-        <a class="btn play" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener">Play Now</a>
+        <span id="audio-note" role="status" hidden></span>
+        <button
+          id="mute"
+          type="button"
+          aria-pressed="false"
+          title="Sound is off until you enable it"
+        >
+          <span class="sr-only">Toggle sound</span>
+          <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            <path d="M17 9l4 6M21 9l-4 6" />
+          </svg>
+          <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            <path d="M17 8a5 5 0 0 1 0 8" />
+            <path d="M19 5.5a9 9 0 0 1 0 13" />
+          </svg>
+        </button>
+        <a
+          class="btn play"
+          href="https://merge-defend-game.vercel.app"
+          target="_blank"
+          rel="noopener"
+          >Play Now</a
+        >
       </div>
     </header>
 
@@ -65,152 +94,116 @@
           <video data-shot="2" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="hero-actions">
             <h1><img src="./film/crest.webp" alt="Merge &amp; Defend — Tower Defense" /></h1>
-            <a class="enter" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener"><img src="./assets/ui/play.webp" alt="Play Merge &amp; Defend"></a>
-            <button id="watch" type="button" aria-haspopup="dialog">Watch trailer</button>
+            <a
+              class="enter"
+              href="https://merge-defend-game.vercel.app"
+              target="_blank"
+              rel="noopener"
+              ><img src="./assets/ui/play.webp" alt="Play Merge &amp; Defend"
+            /></a>
+            <button id="watch" hidden type="button" aria-haspopup="dialog">Watch trailer</button>
           </div>
-          <a class="explore" href="#merge">Explore the kingdom<span></span></a>
+          <a class="explore" href="#merge">Scroll to enter<span></span></a>
         </div>
       </section>
 
-      <!-- ---------------- CHAPTER 1 · MERGE ---------------- -->
-      <section class="beat chapter merge" id="merge" data-beat="merge" data-region="forest">
-        <div class="ch-head">
-          <h2>The Art of Merging</h2>
-          <p class="ch-sub">Tap two matching towers or drag one onto its twin. Keep merging to reach level 5.</p>
-        </div>
-        <div class="merge-stage">
-          <div class="slot-grid" id="merge-slots" role="group" aria-label="Merge board"></div>
-          <div class="merge-readout">
-            <p class="m-level">Tower level <strong id="merge-level">1</strong></p>
-            <p class="m-hint" id="merge-hint" aria-live="polite">Start with the two Archers.</p>
-            <button id="merge-reset" type="button" class="btn ghost small">Reset board</button>
+      <section class="merge inset" id="merge">
+        <div class="lesson">
+          <div class="intro">
+            <p class="kicker">Training grounds</p>
+            <h2>The art of merging</h2>
+            <p>
+              Pair two towers of the same class and level. Tap them in turn or drag one onto the
+              other.
+            </p>
+          </div>
+          <div class="merge-stage">
+            <div class="progress">Highest level <strong id="merge-level">1</strong> / 5</div>
+            <div class="slot-grid" id="merge-slots" role="group" aria-label="Merge board"></div>
+            <p id="merge-hint" aria-live="polite">Start with the two Archers.</p>
+            <button id="merge-reset" class="text-link">Reset board</button>
           </div>
         </div>
       </section>
 
-      <!-- ---------------- CHAPTER 2 · ARSENAL ---------------- -->
-      <section class="beat chapter arsenal" id="arsenal" data-beat="arsenal" data-region="forest">
+      <section class="chapter" id="arsenal">
         <div class="reveal">
           <video data-shot="3" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="ch-head">
-            <h2>Explore the Arsenal</h2>
-            <p class="ch-sub">Choose a tower and level. Specializations unlock at level 3.</p>
+            <p class="kicker">Eight tower classes</p>
+            <h2>The Arsenal</h2>
           </div>
         </div>
-        <div class="class-picker" id="class-picker" role="group" aria-label="Tower classes"></div>
-        <div class="arsenal-ui">
-          <aside class="inspector" id="inspector" aria-live="polite">
-            <div class="ins-art">
-              <span id="turn-hint" hidden>Drag to rotate</span>
-              <img id="ins-image" src="./assets/towers/Archer/Archer-Level-1-Base.webp" alt="Archer tower at level 1" width="180" height="180" />
-            </div>
-            <div class="ins-body">
-              <h3 id="ins-name">Archer</h3>
-              <p id="ins-role"></p>
-              <button id="view-toggle" hidden type="button">View game art</button>
-              <p class="ins-level-text" id="ins-level-text">Level 1 of 5</p>
-              <div class="level-dots" id="ins-levels" role="group" aria-label="Tower level"></div>
-              <div class="paths" id="ins-paths" role="group" aria-label="Specialization path"></div>
-            </div>
-          </aside>
-        </div>
+        <div id="armory"></div>
       </section>
 
-      <!-- ---------------- CHAPTER 3 · FOUR WORLDS ---------------- -->
-      <section class="beat chapter worlds" id="worlds" data-beat="worlds" data-region="worlds">
+      <section class="chapter" id="worlds">
         <div class="reveal">
           <video data-shot="4" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="ch-head">
+            <p class="kicker">The campaign · 20 stages</p>
             <h2>Four Worlds</h2>
-            <p class="ch-sub">Explore the twenty stages of the campaign.</p>
           </div>
         </div>
-        <div id="map" aria-live="polite"></div><div class="world-legend" id="world-legend" role="group" aria-label="Regions"></div>
+        <div class="atlas inset">
+          <div id="world-legend" role="group" aria-label="Campaign regions"></div>
+          <div id="map" aria-live="polite"></div>
+        </div>
       </section>
 
-      <!-- ---------------- CHAPTER 4 · DEFEND ---------------- -->
-      <section class="beat chapter defend" id="defend" data-beat="defend" data-region="forest">
+      <section class="chapter" id="defend">
         <div class="reveal">
           <video data-shot="5" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="ch-head">
+            <p class="kicker">Playable demo</p>
             <h2>Defend the Kingdom</h2>
-            <p class="ch-sub">Choose a tower, then tap a + to start the first wave.</p>
           </div>
         </div>
-        <div id="battle"><canvas aria-label="Battle demonstration"></canvas>
-          <div id="pads" role="group" aria-label="Build spots"></div>
-          <div id="fallback" hidden>3D battle unavailable on this device. <a href="https://merge-defend-game.vercel.app">Play the game</a></div>
-        </div>
-        <div class="defend-ui">
-          <div class="defend-picker" id="defend-picker" role="group" aria-label="Tower to place"></div>
-          <dl class="defend-stats">
-            <div><dt>Wave</dt><dd id="d-wave">1</dd></div>
-            <div><dt>Enemies</dt><dd id="d-enemies">0</dd></div>
-            <div><dt>Kingdom HP</dt><dd id="d-hp">100</dd></div>
-          </dl>
-          <button id="defend-reset" type="button" class="btn ghost small">Reset demo</button>
-        </div>
-        <p class="disclaimer">This demo uses simplified combat rules. Play the full game for all eight tower classes, relics and bosses.</p>
-        <div class="bestiary" aria-label="Some of the creatures you will face">
-          <p class="bestiary-title">Bosses</p>
-          <ul class="bestiary-row" id="boss-row"></ul>
-          <p class="bestiary-title">Regional creatures</p>
-          <ul class="bestiary-row" id="regional-row"></ul>
-        </div>
+        <div id="skirmish"></div>
       </section>
-
-      <!-- ---------------- CHAPTER 5 · LEGACY ---------------- -->
-      <section class="beat chapter legacy" id="legacy" data-beat="legacy" data-region="hero">
-        <div class="ch-head">
-          <h2>Build Your Legacy</h2>
-          <p class="ch-sub">Campaign and Infinite modes, the Royal Market, relics, achievements and a record of every run.</p>
+      <section class="inset" id="bestiary">
+        <div class="roster">
+          <p class="kicker">Field guide</p>
+          <h2>The Bestiary</h2>
+          <div id="families" role="group" aria-label="Creatures"></div>
+          <div id="creatures" role="group" aria-label="Inspect a creature"></div>
         </div>
-        <div class="legacy-grid">
-          <figure class="lg-card wide">
-            <img src="./assets/ui/infinite.webp" alt="Infinite mode artwork: a besieged castle under storm" loading="lazy" decoding="async" />
-            <figcaption><strong>Infinite</strong><span>Endless waves, rising pressure, one record to beat.</span></figcaption>
-          </figure>
-          <figure class="lg-card">
-            <img src="./assets/ui/campaign.webp" alt="Campaign map artwork" loading="lazy" decoding="async" />
-            <figcaption><strong>Campaign</strong><span>Twenty levels across four regions.</span></figcaption>
-          </figure>
-          <figure class="lg-card">
-            <img src="./assets/ui/market.webp" alt="Royal Market banner" loading="lazy" decoding="async" />
-            <figcaption><strong>Royal Market</strong><span>Trade for upgrades, relics and tower specializations.</span></figcaption>
-          </figure>
-          <figure class="lg-card tall">
-            <img src="./assets/ui/legendary.webp" alt="Ornate legendary relic frame" loading="lazy" decoding="async" />
-            <figcaption><strong>Relics</strong><span>Collectible artifacts that change how a run plays.</span></figcaption>
-          </figure>
-          <figure class="lg-card">
-            <img src="./assets/ui/badge0.webp" alt="Achievement medal" loading="lazy" decoding="async" />
-            <figcaption><strong>Achievements</strong><span>Milestones earned across every mode.</span></figcaption>
-          </figure>
-        </div>
+        <div id="profile" aria-live="polite"></div>
       </section>
-
-      <!-- ---------------- FINALE ---------------- -->
-      <section class="beat finale" id="finale" data-beat="finale" data-region="hero">
+      <section id="legacy" class="inset">
+        <div class="legacy-text">
+          <p class="kicker">Beyond the gates</p>
+          <h2>Your Legacy</h2>
+          <div id="legacy-list"></div>
+        </div>
+        <div id="treasury"></div>
+      </section>
+      <section class="finale" id="finale">
         <video data-shot="6" muted playsinline preload="none" aria-hidden="true"></video>
         <div class="finale-copy">
-          <p class="eyebrow">The kingdom is yours to hold</p>
-          <h2>Build. Merge. Defend.</h2>
-          <a class="btn play big" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener">Play Merge &amp; Defend</a>
-          <p class="tiny">Free to play in your browser.</p>
+          <img src="./film/crest.webp" alt="Merge &amp; Defend" loading="lazy" />
+          <h2>The kingdom awaits</h2>
+          <a class="play" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener"
+            >Play Now</a
+          >
+          <p>Free to play in your browser</p>
         </div>
-        <footer class="foot">
-          <p>Merge &amp; Defend, a fantasy tower defense game.</p>
-          <p>
-            <a href="https://github.com/GlitchedPhoenix38/tower_defence" target="_blank" rel="noopener">Source on GitHub</a>
-            <span aria-hidden="true"> · </span>
-            <a href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener">Live game</a>
-          </p>
-        </footer>
       </section>
     </main>
-
+    <footer>
+      <a class="brand" href="#top"><img src="./assets/ui/crown.webp" alt="" />Merge &amp; Defend</a>
+      <a href="https://github.com/GlitchedPhoenix38/merge-and-defend-website">Website source</a>
+      <a href="https://merge-defend-game.vercel.app">Full game</a>
+      <a href="#top">Back to top ↑</a>
+    </footer>
     <dialog id="trailer" aria-label="Kingdom trailer">
-      <video controls playsinline muted preload="none" aria-label="A silent tour from the castle road to the battlefield"></video>
+      <video
+        controls
+        playsinline
+        muted
+        preload="none"
+        aria-label="A silent tour from the castle road to the battlefield"
+      ></video>
       <p role="alert" hidden>Trailer unavailable. Close to continue exploring.</p>
       <form method="dialog"><button aria-label="Close trailer">×</button></form>
     </dialog>

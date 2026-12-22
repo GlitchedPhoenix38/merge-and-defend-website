@@ -1,159 +1,203 @@
-import * as THREE from 'three';
-import { buildTower, type TowerModel } from '../models/tower';
-import { TOWERS, MAX_LEVEL, BRANCH_LEVEL, type TowerDef, type PathId } from '../data/towers';
-import { miniature } from '../models/miniature';
+import '../styles/arsenal.css';
 import type { SoundBed } from '../core/audio';
+import { BRANCH_LEVEL, MAX_LEVEL, TOWERS, towerSprite, type TowerId, type PathId } from '../data/towers';
 
-/**
- * Chapter 2, the arsenal.
- *
- * One tower from the game's tower art on a rotating stone pedestal. The visitor
- * picks a class, a level (1 to 5) and, from level 3 up, a specialization path.
- * Drag on the canvas to turn the 3D pedestal; the painted tower sprite follows.
- */
-export class Arsenal {
-  readonly group = new THREE.Group();
-  readonly pedestal = new THREE.Group();
-  private current: TowerModel | null = null;
-  private outgoing: TowerModel | null = null;
-  private swap = 1;
-  private spin = .6;
-  private studies = new Map<string, THREE.Group>();
-  private study?: THREE.Group;
-  showModel = true;
-  turn(amount: number) { this.spin += amount; }
-  private dragging = false;
-  private lastX = 0;
-  def: TowerDef = TOWERS[0];
-  level = 1;
-  path: PathId = 'base';
-  private onSelect: (def: TowerDef, level: number, path: PathId) => void;
+const roles: Record<TowerId, string> = {
+  archer: 'Keep a steady stream of arrows on a single enemy.',
+  cannon: 'Catch a packed column in one blast. Allow time to reload.',
+  'ice-mage': 'Slow the march so nearby towers can fire again.',
+  'fire-mage': 'Set enemies alight. The flames keep burning as they march.',
+  lightning: 'Arc a bolt from one enemy to the next.',
+  sniper: 'Pick off distant targets with a powerful shot.',
+  poison: 'Poison an enemy and drain its health as it marches.',
+  laser: 'Focus a continuous beam on one enemy at long range.',
+};
 
-  constructor(
-    private sound: SoundBed,
-    onSelect: (def: TowerDef, level: number, path: PathId) => void,
-  ) {
-    this.onSelect = onSelect;
-    // Ornate stone-and-gold pedestal
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.45, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0x566a62, roughness: 0.8, flatShading: true }));
-    plinth.position.y = 0.12;
-    plinth.receiveShadow = true;
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.16, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0x8fd0a4, roughness: 0.7, flatShading: true }));
-    disc.position.y = 0.34;
-    disc.castShadow = disc.receiveShadow = true;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.045, 6, 40), new THREE.MeshStandardMaterial({ color: 0xd9a83a, metalness: 0.75, roughness: 0.3 }));
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.26;
-    this.pedestal.add(plinth, disc, ring);
-    this.group.add(this.pedestal);
+// Short descriptions of each path and its level-five effect, from the game's data/specs.ts.
+type Effects = [string, string];
+const effects: Record<TowerId, [Effects, Effects]> = {
+  archer: [
+    ['Slower, harder shots do extra damage to bosses.', 'Every fourth arrow deals triple damage.'],
+    ['Split each volley between three targets.', 'Each volley hits five targets.'],
+  ],
+  cannon: [
+    ['Widen the blast to catch tightly packed enemies.', 'Every fourth shell explodes for double damage.'],
+    ['Trade splash damage for an armor-piercing shot.', 'Every fourth shell deals double damage.'],
+  ],
+  'ice-mage': [
+    ['Slow a group of enemies for longer.', 'Every fourth cast unleashes a blizzard.'],
+    ['Focus on one slowed enemy for extra damage.', 'Shatter slowed enemies below 20% health, except bosses.'],
+  ],
+  'fire-mage': [
+    ['Spread a stronger burn to nearby enemies.', 'Burns last twice as long.'],
+    ['Cast more slowly to hit a group with each blast.', 'Every fourth blast deals double damage.'],
+  ],
+  lightning: [
+    ['Send each bolt through four more targets.', 'Bolts jump seven times at full strength.'],
+    ['Concentrate the bolt on one target.', 'Every third strike deals 2.5× damage.'],
+  ],
+  sniper: [
+    ['Hit bosses and wounded enemies harder.', 'Execute enemies below 20% health, except bosses.'],
+    ['Pierce two more enemies with each shot.', 'Each shot pierces five more enemies.'],
+  ],
+  poison: [
+    ['Spread a stronger poison through a crowd.', 'Poison lasts twice as long.'],
+    ['Weaken a target so all towers deal 20% more damage to it.', 'Strip shields and raise incoming damage by 35%.'],
+  ],
+  laser: [
+    ['Build up damage by holding the beam on one target.', 'The beam can build twice as much bonus damage.'],
+    ['Deal splash damage in bursts with a long recharge.', 'Every third burst deals double damage.'],
+  ],
+};
+const paths: PathId[] = ['base', 'A', 'B'];
 
-    this.mount(TOWERS[0], 1, 'base');
-  }
+export function mountArsenal(host: HTMLElement, sound: SoundBed) {
+  host.innerHTML = `
+    <div id="class-picker" role="group" aria-label="Tower classes"></div>
+    <div id="inspector">
+      <div class="workbench">
+        <div class="specimen"></div>
+        <button type="button" aria-label="Previous tower"><svg viewBox="0 0 24 36" aria-hidden="true"><path d="m21 2-11 16 11 16L2 18Z"/></svg></button>
+        <button type="button" aria-label="Next tower"><svg viewBox="0 0 24 36" aria-hidden="true"><path d="m21 2-11 16 11 16L2 18Z"/></svg></button>
+      </div>
+      <div class="blueprint">
+        <div aria-live="polite" aria-atomic="true">
+          <h3 id="ins-name"></h3>
+          <p id="ins-role"></p>
+        </div>
+        <div class="ins-caption" id="ins-level-text"></div>
+        <div id="ins-levels" role="group" aria-label="Tower level"></div>
+        <div class="ins-caption">Specialization<span id="ins-unlock"></span></div>
+        <div id="ins-paths" role="group" aria-label="Specialization path"></div>
+      </div>
+    </div>`;
+  const get = (selector: string) => host.querySelector<HTMLElement>(selector)!;
+  const specimen = get('.specimen');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let selected = 0, level = 1, branch = 0;
+  let pending: HTMLImageElement | undefined;
 
-  private release(model: TowerModel) {
-    model.group.removeFromParent();
-    model.sprite.mesh.geometry.dispose();
-    (model.sprite.mesh.material as THREE.Material).dispose();
-  }
-
-  private mount(def: TowerDef, level: number, path: PathId) {
-    if (this.outgoing) {
-      this.release(this.outgoing);
-      this.outgoing = null;
-    }
-    if (this.current) {
-      this.outgoing = this.current;
-      this.swap = 0;
-    }
-    const m = buildTower(def, level, path, 2.0);
-    m.group.scale.setScalar(this.outgoing ? 0.001 : 1);
-    this.group.add(m.group);
-    this.current = m;
-    if (this.study) this.study.visible = false;
-    if (!this.studies.has(def.id)) {
-      const study = miniature(def.id);
-      this.pedestal.add(study);
-      this.studies.set(def.id, study);
-    }
-    this.study = this.studies.get(def.id);
-    this.def = def;
-    this.level = level;
-    this.path = path;
-  }
-
-  select(def: TowerDef, level = this.level, path: PathId = this.path) {
-    if (this.current && def.id === this.def.id && level === this.level && path === this.path) return;
-    this.mount(def, level, path);
-    this.onSelect(def, level, path);
-    this.sound.play('select');
-  }
-
-  setLevel(level: number, path: PathId = this.path) {
-    const effPath: PathId = level < BRANCH_LEVEL ? 'base' : path;
-    if (level === this.level && effPath === this.path) return;
-    this.mount(this.def, level, effPath);
-    this.onSelect(this.def, level, effPath);
-    this.sound.play('ui');
-  }
-
-  setPath(path: PathId) {
-    const effPath: PathId = this.level < BRANCH_LEVEL ? 'base' : path;
-    if (effPath === this.path) return;
-    this.mount(this.def, this.level, effPath);
-    this.onSelect(this.def, this.level, effPath);
-    this.sound.play('ui');
-  }
-
-  beginDrag(x: number) {
-    this.dragging = true;
-    this.lastX = x;
-
-  }
-
-  drag(x: number) {
-    if (!this.dragging) return;
-    const dx = x - this.lastX;
-    this.lastX = x;
-    this.turn(dx * 0.018);
-  }
-
-  endDrag() {
-    this.dragging = false;
-  }
-
-  update(t: number, dt: number, camera: THREE.Camera) {
-    this.swap = dt === 0 ? 1 : Math.min(1, this.swap + dt * 2.6);
-    const s = this.swap;
-    if (this.current) {
-      const sc = this.outgoing ? THREE.MathUtils.smoothstep(s, 0.25, 1) : 1;
-      this.current.group.scale.setScalar(Math.max(0.001, sc));
-      this.current.sprite.mesh.quaternion.copy(camera.quaternion);
-    }
-    if (this.outgoing) {
-      const out = 1 - s;
-      this.outgoing.group.scale.setScalar(Math.max(0.001, out));
-      this.outgoing.group.position.y = (1 - out) * 0.6;
-      if (s >= 1) {
-        this.release(this.outgoing);
-        this.outgoing = null;
+  // Keep the last painting visible until the requested one decodes, even when
+  // a visitor scrubs rapidly through the classes on a slow connection.
+  function showPainting(upgrade: boolean) {
+    const tower = TOWERS[selected];
+    const url = towerSprite(tower, level, paths[branch]);
+    if (pending?.getAttribute('src') === url) return;
+    const image = new Image();
+    pending = image;
+    image.id = 'ins-image';
+    image.draggable = false;
+    image.alt = [tower.name, 'level ' + level, tower.paths[branch - 1]].filter(Boolean).join(', ');
+    image.onload = () => {
+      if (image !== pending) return;
+      const initial = !specimen.childElementCount;
+      specimen.replaceChildren(image);
+      if (!initial && !reduced.matches) {
+        image.animate(upgrade ? [
+          { transform: 'scale(.86)', opacity: .55 },
+          { transform: 'scale(1.055)', offset: .55 },
+          { transform: 'scale(1)' },
+        ] : [
+          { transform: 'translateX(4%)', opacity: .15 },
+          { transform: 'none', opacity: 1 },
+        ], { duration: upgrade ? 350 : 190, easing: 'ease-out' });
       }
-    }
-
-    const showingStudy = this.level === 1 && this.showModel;
-    if (this.study) this.study.visible = showingStudy;
-    if (this.current) this.current.group.visible = !showingStudy;
-    if (this.outgoing && showingStudy) this.outgoing.group.visible = false;
-    if (!this.dragging) this.spin += .16 * dt;
-    this.pedestal.rotation.y = this.spin;
-    this.pedestal.position.y = Math.sin(t * 0.9) * 0.03;
+    };
+    image.onerror = () => {
+      if (image === pending) {
+        specimen.textContent = 'Artwork unavailable';
+        pending = undefined;
+      }
+    };
+    image.src = url;
   }
 
-  dispose() {
-    this.current?.group.removeFromParent();
-    this.outgoing?.group.removeFromParent();
+  function group(selector: string, count: number, select: (i: number) => void) {
+    const container = get(selector);
+    const buttons = Array.from({ length: count }, (_, index) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.onclick = () => select(index);
+      b.onkeydown = (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const next = buttons[(index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count];
+        if (!next.disabled) {
+          next.focus();
+          next.click();
+        }
+      };
+      container.append(b);
+      return b;
+    });
+    return buttons;
   }
 
-  get maxLevel() {
-    return MAX_LEVEL;
+  function choose(index: number) {
+    selected = (index + TOWERS.length) % TOWERS.length;
+    inspect();
+    sound.play('select');
   }
+  const classes = group('#class-picker', TOWERS.length, choose);
+  classes.forEach((b, i) => {
+    const tower = TOWERS[i];
+    b.innerHTML = `<img src="${towerSprite(tower, 1)}" alt="" loading="lazy">${tower.name}`;
+  });
+  const levels = group('#ins-levels', MAX_LEVEL, (i) => {
+    const upgrade = i + 1 > level;
+    level = i + 1;
+    if (level < BRANCH_LEVEL) branch = 0;
+    inspect(upgrade);
+    sound.play(upgrade ? 'place' : 'select');
+  });
+  levels.forEach((b, i) => {
+    b.textContent = String(i + 1);
+    b.setAttribute('aria-label', 'Level ' + (i + 1));
+  });
+  const branches = group('#ins-paths', paths.length, (i) => {
+    branch = i;
+    inspect();
+    sound.play('select');
+  });
+
+  function inspect(upgrade = false) {
+    const tower = TOWERS[selected];
+    const locked = level < BRANCH_LEVEL;
+    get('#ins-name').textContent = tower.name;
+    get('#ins-role').textContent = branch
+      ? effects[tower.id][branch - 1][level === MAX_LEVEL ? 1 : 0]
+      : roles[tower.id];
+    get('#ins-level-text').textContent = 'Level ' + level + ' of ' + MAX_LEVEL;
+    get('#ins-unlock').textContent = locked ? 'Unlocks at level ' + BRANCH_LEVEL : '';
+    classes.forEach((b, i) => b.setAttribute('aria-pressed', String(i === selected)));
+    levels.forEach((b, i) => b.setAttribute('aria-pressed', String(i === level - 1)));
+    branches.forEach((b, i) => {
+      const preview = towerSprite(tower, i ? Math.max(BRANCH_LEVEL, level) : level, paths[i]);
+      if (b.querySelector('img')?.getAttribute('src') !== preview) {
+        b.innerHTML = `<img src="${preview}" alt="" loading="lazy">${i ? tower.paths[i - 1] : 'Base'}`;
+      }
+      b.disabled = locked && i !== 0;
+      b.setAttribute('aria-pressed', String(i === branch));
+    });
+    showPainting(upgrade);
+  }
+
+  const bench = get('.workbench');
+  const [prev, next] = bench.querySelectorAll('button');
+  prev.onclick = () => choose(selected - 1);
+  next.onclick = () => choose(selected + 1);
+  let start: number | undefined;
+  bench.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('button')) return;
+    start = e.clientX;
+    bench.setPointerCapture(e.pointerId);
+  };
+  bench.onpointerup = e => {
+    if (!e.isPrimary || start === undefined) return;
+    const dx = e.clientX - start;
+    if (Math.abs(dx) >= 45) choose(selected - Math.sign(dx));
+    start = undefined;
+  };
+  bench.onlostpointercapture = () => { start = undefined; };
+  inspect();
 }

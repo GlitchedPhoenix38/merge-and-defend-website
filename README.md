@@ -1,72 +1,26 @@
-# Merge & Defend promotional website
+# Merge & Defend
 
-[Website](https://merge-and-defend-website.vercel.app/) · [Play the game](https://merge-defend-game.vercel.app/) · [Game source](https://github.com/GlitchedPhoenix38/tower_defence)
+[Explore the kingdom](https://merge-and-defend-website.vercel.app/) · [Play the full game](https://merge-defend-game.vercel.app/) · [Handoff](PROJECT_STATUS.md)
 
-Six silent scenes follow the road into the kingdom. The site uses the game’s original crest, Play button, tower art and campaign maps. Vite builds the static site. TypeScript drives the controls, and Three.js loads as the arsenal or battle approaches the viewport.
+A standalone promotional site built with Vite, TypeScript, HTML and Canvas 2D. The game and shared playbook are separate repositories. No WebGL dependency, runtime analytics or remote fonts.
 
-## Website tour
+## Run locally
 
-- Scroll to approach the gate, jump to a chapter or open Watch trailer. Reduced motion and Save-Data use stills until an explicit trailer request.
+Use Node 22 and npm. Run `npm ci`, then `npm run dev`. For the release build run `npm run typecheck`, `npm run build` and `npm run preview`. Publish `dist/` on Vercel via the linked website repository. Serve over HTTP on localhost or HTTPS in production for WebCodecs.
 
-- Merge matching towers by tapping, dragging, or using Enter or Space. The tutorial supplies another matching tower after each merge so visitors can reach level five.
-- Inspect eight classes with five levels and two paths from level three. Drag or use the arrow keys to turn a base model. Switch to game art to compare. Upgrades show the painted art.
-- Select a region to see its painted map and five campaign stages.
-- Choose a tower and a build spot in the promotional battle. The same spot can be used to replace a tower. The first placement starts the wave. Reset demo clears all placements and waits for another placement.
-- Browse the bestiary, modes, Royal Market, relics and achievements.
+## Tour
 
-## Source
+- Scroll in either direction or jump to chapters. Watch trailer plays the six films in order. Escape closes the player. Reduced motion and Save-Data leave the interactive chapters intact.
+- Select matching towers by tapping, dragging or keyboard to reach level five. The lesson supplies a replacement to keep a pair available.
+- Swipe the workbench, use its arrows or pick one of eight classes. Preview all five levels. At level three choose a specialization. Use left and right arrows in each control group.
+- Explore four campaign regions, then defend the keep. Choose one of four towers and build on a hammer to begin. Tap the same type again to merge up to level three. A different type replaces it. Defend two roads through five waves. Pause, restart or replay. Free reinforcements, damage, wave timing and health are simplified for this demo. The full game has its own economy and saves.
+- Inspect the nineteen creatures in the Bestiary. Open a chapter of Your Legacy to view modes, the market, relics or achievements.
+- Sound starts off. The speaker enables only filtered noise for wind and physical interactions. The clips and trailer have no audio tracks.
 
-- [Cinematic plan](CINEMATIC_PLAN.md) and [asset manifest](ASSET_MANIFEST.md) cover the six source clips, derivatives and motion direction.
-- `src/journey.ts` handles scroll seeking and trailer controls. `src/models/miniature.ts` builds the eight base models.
+## Maintenance
 
-- `index.html` and `src/styles/site.css` provide the page, responsive layout and metadata.
-- `src/main.ts` connects the controls, tutorial, map, audio and fallback behavior.
-- `src/display.ts` sets up the two local 3D views, backed by `src/sections/arsenal.ts` and `src/sections/defend.ts`. Rendering pauses offscreen.
-- `src/data/` describes the artwork in `public/assets/`. The realm and Play images come from the game's `public/royal/` directory.
+See [AGENTS.md](AGENTS.md), [cinematic plan](CINEMATIC_PLAN.md), [asset manifest](ASSET_MANIFEST.md), [restoration procedure](RESTORATION.md) and [test notes](QA.md).
 
-## Install and run
-
-Needs **Node.js 18+** (Node 20 or 22 recommended) and npm.
-
-```bash
-cd merge-and-defend-website
-npm ci
-npm run dev        # dev server at http://localhost:5173
-npm run build     # type-check + production build into dist/
-npm run preview   # serve the production build locally
-npm run typecheck # TypeScript check only
-```
-
-## Deploy
-
-The build is a static site with relative paths, so any static host works:
-
-- **Vercel**: import the folder, Framework Preset "Vite", Build Command `npm run build`, Output Directory `dist`.
-- **Netlify / Cloudflare Pages**: build command `npm run build`, publish directory `dist`.
-- **GitHub Pages**: `npm run build` then publish `dist/`.
-- Any server: upload the contents of `dist/`.
-
-Keep this project as a separate repository or folder. It does **not** touch the game repo, its branches, or the CrazyGames branch.
-
-## Audio
-
-Sound is **off** until the visitor presses the speaker button. It only ever makes non-musical environmental and
-interaction sounds (wind, stone, tower placement, merge, shots). There is no background music and no instrument
-texture, to respect the halal audio requirement.
-
-## Data honesty notes
-
-- Tower class names, the 20 campaign level names, the 4 region names, the specialization path names and the
-  19 creature names come directly from your artwork and `CAMPAIGN_ROUTE_GALLERY.png`.
-- Tower colours are sampled from the PNGs.
-- Tower role sentences ("Ranged single target, steady pressure" etc.), demo stats and demo wave rules are
-  placeholders written for this site, clearly marked as demo-only in code (`src/sections/defend.ts`) and on the page.
-- The Defend chapter is labelled on-page as a promotional demonstration, not the game.
-
-## Testing checklist
-
-Run `npm run build` and `npm run preview`. Check each chapter on narrow portrait, landscape and laptop screens. Confirm that the game links open, the audio toggle starts off, and all images load. Try keyboard and touch merging, every class and path, all regions, build spots, tower replacement and reset. Check reduced motion and WebGL disabled. Without WebGL2 or with Save-Data enabled the arsenal uses static art and the battle links to the game.
-
-## AI project handoff
-
-Read [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before changing this site. Shared cross-project workflow rules are in the [AI Project Playbook](https://github.com/GlitchedPhoenix38/ai-project-playbook/blob/main/UNIVERSAL_INSTRUCTIONS.md). Keep this repo focused on the promotional website; the game source is maintained separately.
+- `src/journey.ts` maps native scrolling to six shots. `src/frames.ts` reads only the controlled H.264 format described in the manifest. Unrecognized files use native playback.
+- `src/main.ts` connects the lesson, atlas, navigation, field guide and legacy panels. `src/sections/` contains the Arsenal and combat. `src/styles/` contains responsive CSS. Keep game art paths and names consistent with `src/data/`.
+- To change a film, regenerate both variants together. Keep the raw inputs, model weights and high-bitrate masters out of Git.
