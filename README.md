@@ -155,3 +155,8 @@ type-checked with the real Three.js type definitions and logic-tested only. Run 
 13. **No WebGL / Save-Data**: with WebGL disabled the fallback image, text and Play button appear.
 14. **Console**: no errors; Performance panel should stay smooth (60 fps on desktop, >=30 on phone).
 15. **Build**: `npm run build && npm run preview` and repeat the key checks above.
+
+
+## AI project handoff
+
+Read [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before changing this site. Shared cross-project workflow rules are in the [AI Project Playbook](https://github.com/GlitchedPhoenix38/ai-project-playbook/blob/main/UNIVERSAL_INSTRUCTIONS.md). Keep this repo focused on the promotional website; the game source is maintained separately.
