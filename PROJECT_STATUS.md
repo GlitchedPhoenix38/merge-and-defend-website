@@ -1,8 +1,7 @@
 # Project status
 
-- **Milestone** — Responsive website overhaul on main, based on f37ccbf. Original game and playbook unchanged.
-- **Completed** — Restored corrupt realm art and original Play graphic. Replaced the full-page camera with responsive chapters, a touch and keyboard merge tutorial, a 3D tower inspector, selectable maps and a dedicated 3D defense demo. Audio remains opt-in and non-musical.
-- **Checks** — Production build including strict TypeScript, diff check, Chromium with mobile emulation and laptop layout, keyboard and touch, region and class controls, battle reset, audio toggle and WebGL fallback.
-- **Production** — Commit 9fde031 on main deployed to https://merge-and-defend-website.vercel.app/. Live Chromium checks at 390×844 and 1366×768 passed merging, tower selection, region switching, placement and reset. All 42 rendered images decoded in each run. Both JS bundles and the two restored images matched the local build byte for byte. All 111 data-driven art paths exist in dist.
-- **Next** — Check physical phones and Safari when available.
-- **Blockers** — None for publishing. Demo balance is illustrative.
+- **Milestone** — Cinematic website deployed from `main` at `4aa5a4d` on [Vercel](https://merge-and-defend-website.vercel.app/). Direct delivery, no PR. The game and playbook repositories remain unchanged.
+- **Complete** — Six scroll-controlled scenes and a trailer, independent crest and controls, eight rotatable level-one models, original upgrade artwork, animated merging and first-placement battle start. Audio is opt-in. All six MP4s contain video only. See [cinematic plan](CINEMATIC_PLAN.md) and [asset manifest](ASSET_MANIFEST.md).
+- **Validation** — Production build with strict TypeScript, staged diff check and ffprobe passed. Live and local Chromium at 1366×768 and touch-emulated 390×844 covered scrolling in both directions, trailer, audio switch, level-five merge, tower models and paths, all regions and battle reset. Layout checked at 320×568, 768×1024 and 844×390. Reduced motion, Save-Data, drag merging and no-WebGL fallback tested locally. All 12 live film assets and three bundles matched the local build.
+- **Next** — Check sustained scroll performance on physical phones and Safari. If higher-resolution originals become available, prioritize the castle approach and gate.
+- **Limits** — Motion is sourced from 360p. The 3D studies are promotional, and the demo has simplified combat. No publishing blocker.
