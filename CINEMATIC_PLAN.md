@@ -1,14 +1,14 @@
-# Kingdom journey
+# A road through the kingdom
 
-Keep the original game's enamel crest and green Play control on the left of the sunlit valley. The road leads the eye to the castle on the right. On portrait screens stack the crest above the road, with controls below. Use dark pine, warm ivory and brass, painted silhouettes and serif headings. Keep generated scenery free of UI. Preserve keyboard and touch access, normal scrolling and a direct route to each chapter.
+The opening keeps the game's emerald crest at left against the open valley, with the road and keep unobstructed at right. On phones the crest sits above the road. The crown, cut brass edges, Cinzel lettering and painted illustrations carry through from the original menus. Warm ivory text on deep pine, Source Sans 3 for instructions. Keep movement tied to a player's action. No ambient confetti, fake 3D or auto-playing soundtrack.
 
-| Shot | Source | Camera, action and transition |
+| Shot | Duration | Light, staging and handoff |
 | --- | --- | --- |
-| Approach | 8 s | Daylight valley to bridge. Fade the title as the viewpoint advances. |
-| Gate | 8 s | Continue over the bridge, through opening doors to the sunlit practice yard. Dissolve into the merge board. |
-| Courtyard | 10 s | Sweep around timber and stone defenses, then rise to introduce the rotating arsenal. |
-| Atlas | 8 s | Climb out of the courtyard into distant hills. Hand off to the real painted region maps. |
-| Battle | 8 s | Follow the road past firing towers into a view of the attack. Switch to the independent playable demo. |
-| Finale | 8 s | Approach the warm sunset castle and hold a clear space for the game link. |
+| 1 | 8 s | Morning sun. Move from valley to stone bridge as the title recedes. |
+| 2 | 8 s | Dissolve across the matched bridge. Follow the opening gate into a bright practice court. Stop at the first pair of archers. |
+| 3 | 10 s | Sweep past ramparts into the training yard. The towers in the shot give way to painted tower inspection. |
+| 4 | 8 s | Lift out of the yard and follow the river into the hills. Explore the regions through the game's painted maps. |
+| 5 | 8 s | Follow the invading column into crossfire. Hand over to the independent playable board. |
+| 6 | 8 s | Late sun on the mountains and castle. Hold the title and game entrance against the valley. |
 
-Use scroll position for the journey and chapter reveals. Keep audio opt-in and entirely separate from the films. Use stills for reduced motion, data saving or media failure. See ASSET_MANIFEST.md for source choices.
+Normal document scrolling drives camera progress. Chapter links bypass the films. Separate opt-in environmental noise from silent clips. Provide a still composition when motion, data or codec constraints apply. Trailer playback is always a visitor choice.
