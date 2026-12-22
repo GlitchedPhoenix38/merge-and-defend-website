@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#081b19" />
+    <link rel="preload" as="image" href="./film/1.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="./film/crest.webp" fetchpriority="high" />
     <title>Merge &amp; Defend · Build. Merge. Defend the Kingdom.</title>
     <meta
       name="description"
@@ -89,17 +91,35 @@
       <!-- ---------------- OPENING ---------------- -->
       <section class="beat hero" id="top" data-beat="hero">
         <div class="vista">
-          <img class="landscape" fetchpriority="high" src="./film/1.webp" alt="" />
+          <img
+            class="landscape"
+            width="1672"
+            height="941"
+            fetchpriority="high"
+            src="./film/1.webp"
+            alt=""
+          />
           <video data-shot="1" muted playsinline preload="none" aria-hidden="true"></video>
           <video data-shot="2" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="hero-actions">
-            <h1><img src="./film/crest.webp" alt="Merge &amp; Defend — Tower Defense" /></h1>
+            <h1>
+              <img
+                width="555"
+                height="403"
+                src="./film/crest.webp"
+                alt="Merge &amp; Defend — Tower Defense"
+              />
+            </h1>
             <a
               class="enter"
               href="https://merge-defend-game.vercel.app"
               target="_blank"
               rel="noopener"
-              ><img src="./assets/ui/play.webp" alt="Play Merge &amp; Defend"
+              ><img
+                width="509"
+                height="270"
+                src="./assets/ui/play.webp"
+                alt="Play Merge &amp; Defend"
             /></a>
             <button id="watch" hidden type="button" aria-haspopup="dialog">Watch trailer</button>
           </div>
@@ -107,7 +127,7 @@
         </div>
       </section>
 
-      <section class="merge inset" id="merge">
+      <section class="merge inset" id="merge" data-deferred>
         <div class="lesson">
           <div class="intro">
             <p class="kicker">Training grounds</p>
@@ -126,7 +146,7 @@
         </div>
       </section>
 
-      <section class="chapter" id="arsenal">
+      <section class="chapter" id="arsenal" data-deferred>
         <div class="reveal">
           <video data-shot="3" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="ch-head">
@@ -137,7 +157,7 @@
         <div id="armory"></div>
       </section>
 
-      <section class="chapter" id="worlds">
+      <section class="chapter" id="worlds" data-deferred>
         <div class="reveal">
           <video data-shot="4" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="ch-head">
@@ -151,7 +171,7 @@
         </div>
       </section>
 
-      <section class="chapter" id="defend">
+      <section class="chapter" id="defend" data-deferred>
         <div class="reveal">
           <video data-shot="5" muted playsinline preload="none" aria-hidden="true"></video>
           <div class="ch-head">
@@ -161,7 +181,7 @@
         </div>
         <div id="skirmish"></div>
       </section>
-      <section class="inset" id="bestiary">
+      <section class="inset" id="bestiary" data-deferred>
         <div class="roster">
           <p class="kicker">Field guide</p>
           <h2>The Bestiary</h2>
@@ -178,10 +198,16 @@
         </div>
         <div id="treasury"></div>
       </section>
-      <section class="finale" id="finale">
+      <section class="finale" id="finale" data-deferred>
         <video data-shot="6" muted playsinline preload="none" aria-hidden="true"></video>
         <div class="finale-copy">
-          <img src="./film/crest.webp" alt="Merge &amp; Defend" loading="lazy" />
+          <img
+            width="555"
+            height="403"
+            src="./film/crest.webp"
+            alt="Merge &amp; Defend"
+            loading="lazy"
+          />
           <h2>The kingdom awaits</h2>
           <a class="play" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener"
             >Play Now</a

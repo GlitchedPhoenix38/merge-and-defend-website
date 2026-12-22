@@ -89,6 +89,17 @@ export function journey() {
     document.querySelectorAll<HTMLVideoElement>('[data-shot]'),
     prepare,
   );
+  const scenery = new IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.removeAttribute('data-deferred');
+        observer.unobserve(entry.target);
+      }
+    },
+    { rootMargin: '850px 0px' },
+  );
+  document.querySelectorAll('[data-deferred]').forEach((node) => scenery.observe(node));
   const scenes = Array.from(document.querySelectorAll<HTMLElement>('.reveal,.finale'));
   const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('nav a'), (link) => ({
     link,

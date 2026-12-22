@@ -938,3 +938,21 @@ footer .brand {
     margin-top: auto;
   }
 }
+
+/* Defer distant background requests, retaining all chapter dimensions. */
+[data-deferred],
+[data-deferred] .reveal,
+[data-deferred] .workbench {
+  background-image: none !important;
+}
+h1 img,
+.enter img,
+.finale-copy img {
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal .decoded,
+  .finale .decoded {
+    transition: opacity 0.22s ease-out;
+  }
+}

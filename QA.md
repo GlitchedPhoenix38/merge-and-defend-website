@@ -26,3 +26,11 @@ On local Chromium, scroll from 0 to 46% of the sticky opening's travel and back 
 The new path delivers more camera updates with substantially less repeated decoding. A draw submission is not proof of a displayed frame. UI cadence fell slightly to about 58 fps in this run. The old video counter reported zero dropped frames. WebCodecs has no equivalent compositor drop count here. Neither measurement establishes a guarantee for another device.
 
 An unthrottled local Chromium pass observed LCP 208 ms, cumulative unexpected layout shifts 0.00064 and a longest observed interaction event duration of 96 ms. No MP4 was requested on initial load. This is a lab sample. Event duration is not field INP. No field data or production percentile claims.
+
+## Production review and follow-up
+
+Vercel deployed `2edc34b` from main. Chromium checked the public URL at 1366×768 and 390×844 including trailer controls, sound state, forward and reverse travel, merging, tower paths, region selection, placements, reset, creature and legacy selection. No broken images in those checks. All 37 sampled production files matched the local build byte for byte, including HTML, JS, CSS, fonts, all twelve videos, posters and new art. The game link returned HTTP 200.
+
+Public Chromium over the runner's proxy recorded LCP 6.05 seconds, CLS 0.014 and longest observed interaction event 128 ms. Separate cold requests showed 8.86–9.50 seconds waiting for the first HTML byte and 316–412 ms from first byte to LCP. The 2.5-second target was missed in those runs. Recheck on a normal connection before attributing the wait to hosting or the network. No field INP was measured.
+
+The follow-up prioritizes the valley and title, reserves image dimensions and defers six sections' background images until they approach the viewport. Opening resources fell to about 545 kB excluding HTML on the local preview. A subsequent local Chromium sample recorded LCP 140 ms and CLS 0.00125. Longest interaction event in that run reached 200 ms. The fallback when audio output is unavailable was exercised separately in Firefox along with the rest of the chapter controls.
