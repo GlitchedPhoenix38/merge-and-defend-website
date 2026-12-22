@@ -73,6 +73,7 @@ export class DefenceDemo {
   private elapsed = 0;
   private nextId = 0;
   selected: TowerId = 'archer';
+  onDefeat?: () => void;
   private active = false;
   private onStats: (s: { wave: number; enemies: number; hp: number }) => void;
 
@@ -116,13 +117,6 @@ export class DefenceDemo {
     this.gate.position.set(11.2, 0, 2.7);
     this.group.add(this.gate);
 
-    // The demo's own mini floor
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 24), new THREE.MeshStandardMaterial({ color: 0x6aa650, roughness: 1, flatShading: true }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.02;
-    floor.receiveShadow = true;
-    this.group.add(floor);
-
     this.emitStats();
   }
 
@@ -140,11 +134,11 @@ export class DefenceDemo {
     const p = PAD_POSITIONS[padIndex];
     const existing = this.towers.findIndex((tw) => tw.pos.distanceTo(p) < 0.01);
     if (existing >= 0) {
-      this.group.remove(this.towers[existing].model.group);
+      this.releaseTower(this.towers[existing].model);
       this.towers.splice(existing, 1);
     }
     const def = TOWER_BY_ID[this.selected];
-    const model = buildTower(def, 1, 'base' as PathId, 1.3);
+    const model = buildTower(def, 1, 'base' as PathId, 2.1);
     model.group.position.copy(p);
     model.group.scale.setScalar(0.001);
     model.group.userData.grow = 0;
@@ -160,10 +154,26 @@ export class DefenceDemo {
     this.spawnClock = 0;
   }
 
+  private releaseTower(model: TowerModel) {
+    model.group.removeFromParent();
+    model.sprite.mesh.geometry.dispose();
+    (model.sprite.mesh.material as THREE.Material).dispose();
+  }
+
+  private release(node: THREE.Object3D) {
+    node.removeFromParent();
+    node.traverse(child => {
+      if (child instanceof THREE.Mesh) {
+        child.geometry.dispose();
+        child.material.dispose();
+      }
+    });
+  }
+
   reset() {
-    for (const e of this.enemies) e.model.group.removeFromParent();
-    for (const tw of this.towers) tw.model.group.removeFromParent();
-    for (const s of this.shots) s.mesh.removeFromParent();
+    for (const e of this.enemies) this.release(e.model.group);
+    for (const tw of this.towers) this.releaseTower(tw.model);
+    for (const s of this.shots) this.release(s.mesh);
     this.enemies = [];
     this.towers = [];
     this.shots = [];
@@ -189,8 +199,8 @@ export class DefenceDemo {
       this.spawnClock -= dt;
       if (this.spawnClock <= 0) {
         this.spawnClock = 1.15;
-        const def = DEMO_ENEMIES[(this.nextId * 3 + this.wave) % DEMO_ENEMIES.length];
-        const e = buildEnemy(def, 1.15);
+        const def = DEMO_ENEMIES[(this.nextId + this.wave) % DEMO_ENEMIES.length];
+        const e = buildEnemy(def, 1.65);
         e.group.position.copy(this.pathCurve.getPointAt(0));
         this.group.add(e.group);
         const hp = def.hp + this.wave;
@@ -213,7 +223,7 @@ export class DefenceDemo {
         e.dead = true;
         this.hp -= 8;
         this.sound.play('hit', 1.4);
-        e.model.group.removeFromParent();
+        this.release(e.model.group);
       }
     }
     const before = this.enemies.length;
@@ -235,19 +245,19 @@ export class DefenceDemo {
       // Target the enemy furthest along the path that is in range
       let target: DemoEnemy | null = null;
       for (const e of this.enemies) {
-        if (e.def.flying) continue;
+        if (e.dead) continue;
         const d = e.model.group.position.distanceTo(tw.pos);
         if (d < tw.range && (!target || e.u > target.u)) target = e;
       }
       if (target) {
-        tw.cooldown -= 0;
+
         if (tw.cooldown <= 0) {
           tw.cooldown = tw.rate;
           const st = DEMO_STATS[tw.id];
           const from = tw.pos.clone().add(new THREE.Vector3(0, 1.3, 0));
           const to = target.model.group.position.clone().add(new THREE.Vector3(0, 0.8, 0));
           const mesh = new THREE.Mesh(
-            new THREE.SphereGeometry(0.12, 6, 5),
+            new THREE.SphereGeometry(0.19, 6, 5),
             new THREE.MeshBasicMaterial({ color: st.color, toneMapped: false }),
           );
           mesh.position.copy(from);
@@ -257,7 +267,7 @@ export class DefenceDemo {
           this.sound.play(tw.id === 'archer' ? 'arrow' : 'shot', 1);
           if (target.hp <= 0) {
             target.dead = true;
-            target.model.group.removeFromParent();
+            this.release(target.model.group);
             this.sound.play('hit');
           }
         }
@@ -270,7 +280,7 @@ export class DefenceDemo {
       const k = 1 - s.life;
       s.mesh.position.lerpVectors(s.from, s.to, Math.min(1, k));
       s.mesh.scale.setScalar(0.6 + s.life * 0.8);
-      if (s.life <= 0) s.mesh.removeFromParent();
+      if (s.life <= 0) this.release(s.mesh);
     }
     this.shots = this.shots.filter((s) => s.life > 0);
 
@@ -285,9 +295,8 @@ export class DefenceDemo {
       }
     }
     if (this.hp <= 0) {
-      this.hp = 100;
-      this.wave = 1;
-      this.emitStats();
+      this.reset();
+      this.onDefeat?.();
     }
   }
 }

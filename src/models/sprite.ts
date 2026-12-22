@@ -49,6 +49,7 @@ export function makeSprite(url: string, height = 1.6, aspect = 0.8): Sprite {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 2;
 
+  if(tex.image) aspect=tex.image.width/tex.image.height;
   let curHeight = height;
   let curAspect = aspect;
   const apply = () => {
@@ -75,6 +76,7 @@ export function makeSprite(url: string, height = 1.6, aspect = 0.8): Sprite {
     mesh.scale.set(curHeight * curAspect * s, curHeight * s, 1);
   };
 
+  setImage(url);
   return { mesh, setImage, setEmphasis };
 }
 

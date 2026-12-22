@@ -1,11 +1,7 @@
-# Project Status
+# Project status
 
-- **Project:** Promotional website for the Merge & Defend game; game source is separate.
-- **Current milestone:** Website source and artwork from the supplied ZIP are on `main`; project-specific AI guidance is in place.
-- **Stack:** Vite, TypeScript, Three.js.
-- **Relevant source:** `index.html`, `src/`, and `public/assets/`. The README describes the page sections and current behaviors.
-- **Audio constraint:** Sound stays off until user activation; preserve non-musical sound only and do not add music or instrument sounds.
-- **Checks:** No build or browser checks were run during this upload and documentation setup. Available scripts: `npm run build`, `npm run typecheck`.
-- **Next action:** Implement the user's next requested website change after checking the relevant files.
-- **Blockers:** No website feature or bug task has been requested yet.
-- **Branch:** `main`; ZIP source commit: `c4323d1d796969a8113910fe4d49b1f2fb5620fb`.
+- **Milestone** — Responsive website overhaul on main, based on f37ccbf. Original game and playbook unchanged.
+- **Completed** — Restored corrupt realm art and original Play graphic. Replaced the full-page camera with responsive chapters, a touch and keyboard merge tutorial, a 3D tower inspector, selectable maps and a dedicated 3D defense demo. Audio remains opt-in and non-musical.
+- **Checks** — Production build including strict TypeScript, diff check, Chromium with mobile emulation and laptop layout, keyboard and touch, region and class controls, battle reset, audio toggle and WebGL fallback.
+- **Next** — Check the GitHub-linked Vercel production deployment at https://merge-and-defend-website.vercel.app/ against the new build. Physical device and Safari testing remain outstanding.
+- **Blockers** — None for publishing. Demo balance is illustrative.

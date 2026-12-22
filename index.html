@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f2e7cd" />
+    <meta name="theme-color" content="#101c22" />
     <title>Merge &amp; Defend · Build. Merge. Defend the Kingdom.</title>
     <meta
       name="description"
       content="An interactive journey into Merge & Defend, a fantasy tower defense game. Merge towers, explore eight classes, travel four regions and defend the kingdom."
     />
-    <link rel="canonical" href="https://merge-defend-site.vercel.app/" />
+    <link rel="canonical" href="https://merge-and-defend-website.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Merge &amp; Defend" />
     <meta property="og:title" content="Merge &amp; Defend · Build. Merge. Defend the Kingdom." />
@@ -17,8 +17,8 @@
       property="og:description"
       content="An interactive journey into the world of Merge & Defend: merge towers, explore the arsenal, travel the four regions and defend the kingdom."
     />
-    <meta property="og:url" content="https://merge-defend-site.vercel.app/" />
-    <meta property="og:image" content="./assets/brand/og-card.webp" />
+    <meta property="og:url" content="https://merge-and-defend-website.vercel.app/" />
+    <meta property="og:image" content="https://merge-and-defend-website.vercel.app/assets/brand/og-card.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,38 +27,12 @@
       name="twitter:description"
       content="An interactive journey into the world of Merge & Defend, a fantasy tower defense game."
     />
-    <meta name="twitter:image" content="./assets/brand/og-card.webp" />
+    <meta name="twitter:image" content="https://merge-and-defend-website.vercel.app/assets/brand/og-card.webp" />
     <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg" />
     <link rel="stylesheet" href="./src/styles/site.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-
-    <!-- Custom boot screen: castle gate. Fades away once the scene is ready. -->
-    <div id="boot" aria-hidden="true">
-      <div class="boot-gate">
-        <div class="boot-portcullis"></div>
-      </div>
-      <p class="boot-label">Opening the gate…</p>
-    </div>
-
-    <canvas id="scene" aria-label="Interactive 3D kingdom of Merge & Defend. Scroll or swipe to travel through it."></canvas>
-
-    <!-- Cycling painted background behind the 3D scene -->
-    <div id="backdrop" aria-hidden="true">
-      <img class="backdrop-img is-on" data-region="hero" src="./assets/ui/realm.webp" alt="" />
-      <img class="backdrop-img" data-region="forest" src="./assets/art/enchanted-forest.webp" alt="" />
-      <img class="backdrop-img" data-region="marsh" src="./assets/art/venom-marshes.webp" alt="" />
-      <img class="backdrop-img" data-region="ember" src="./assets/art/emberlands.webp" alt="" />
-      <img class="backdrop-img" data-region="shadow" src="./assets/art/shadowfall-kingdom.webp" alt="" />
-    </div>
-
-    <!-- Fallback shown when WebGL is unavailable or Save-Data is on -->
-    <div id="fallback" hidden>
-      <img src="./assets/ui/realm.webp" alt="Merge and Defend key art: a castle in a sunny valley" />
-      <p>The interactive 3D journey needs WebGL, which this device or browser does not offer. The game itself is still a click away.</p>
-      <a class="btn play big" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener">Play Merge &amp; Defend</a>
-    </div>
 
     <header class="topbar">
       <a class="brand" href="#top" aria-label="Merge and Defend, back to top">
@@ -85,19 +59,12 @@
     <main id="main">
       <!-- ---------------- OPENING ---------------- -->
       <section class="beat hero" id="top" data-beat="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">A fantasy tower defense</p>
-          <h1>
-            <span class="l1">Merge</span>
-            <span class="l2">&amp; Defend</span>
-          </h1>
-          <p class="lede">Raise your towers. Fuse them into something greater. Hold the line while the horde comes for the kingdom.</p>
-          <div class="hero-actions">
-            <a class="btn play big" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener">Play Now</a>
-            <a class="btn ghost" href="#merge">Enter the Kingdom</a>
-          </div>
+        <h1 class="sr-only">Merge &amp; Defend</h1>
+        <img class="vista" fetchpriority="high" src="./assets/ui/realm.webp" alt="The castle above the valley" />
+        <div class="hero-actions">
+          <a href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener"><img src="./assets/ui/play.webp" alt="Play Merge &amp; Defend"></a>
+          <a href="#merge">Explore the kingdom <span>⌄</span></a>
         </div>
-        <p class="scroll-hint" aria-hidden="true"><span></span>Scroll to explore</p>
       </section>
 
       <!-- ---------------- CHAPTER 1 · MERGE ---------------- -->
@@ -105,13 +72,13 @@
         <div class="ch-head">
           <p class="ch-num">Chapter 1</p>
           <h2>The Art of Merging</h2>
-          <p class="ch-sub">Two of a kind become one of a greater kind. Drag a tower onto its twin, or use the keyboard: focus a tower, press Enter, then Enter on its match.</p>
+          <p class="ch-sub">Tap two matching towers or drag one onto its twin. Keep merging to reach level 5.</p>
         </div>
         <div class="merge-stage">
           <div class="slot-grid" id="merge-slots" role="group" aria-label="Merge board"></div>
           <div class="merge-readout">
             <p class="m-level">Tower level <strong id="merge-level">1</strong></p>
-            <p class="m-hint" id="merge-hint">Drag one tower onto another of the same class.</p>
+            <p class="m-hint" id="merge-hint" aria-live="polite">Start with the two Archers.</p>
             <button id="merge-reset" type="button" class="btn ghost small">Reset board</button>
           </div>
         </div>
@@ -122,9 +89,9 @@
         <div class="ch-head">
           <p class="ch-num">Chapter 2</p>
           <h2>Explore the Arsenal</h2>
-          <p class="ch-sub">Eight classes, five levels, two specialization paths from level 3. Drag the canvas to turn the pedestal; pick a class to inspect it.</p>
+          <p class="ch-sub">Choose a tower and a level. Specializations unlock at level 3.</p>
         </div>
-        <ul class="class-picker" id="class-picker" role="tablist" aria-label="Tower classes"></ul>
+        <ul class="class-picker" id="class-picker" role="group" aria-label="Tower classes"></ul>
         <div class="arsenal-ui">
           <aside class="inspector" id="inspector" aria-live="polite">
             <div class="ins-art">
@@ -146,9 +113,9 @@
         <div class="ch-head">
           <p class="ch-num">Chapter 3</p>
           <h2>Four Worlds</h2>
-          <p class="ch-sub">Twenty levels across four regions. Keep scrolling to travel between them.</p>
+          <p class="ch-sub">Explore the twenty stages of the campaign.</p>
         </div>
-        <ul class="world-legend" id="world-legend" aria-label="Regions"></ul>
+        <div id="map"></div><ul class="world-legend" id="world-legend" aria-label="Regions"></ul>
       </section>
 
       <!-- ---------------- CHAPTER 4 · DEFEND ---------------- -->
@@ -156,7 +123,11 @@
         <div class="ch-head">
           <p class="ch-num">Chapter 4</p>
           <h2>Defend the Kingdom</h2>
-          <p class="ch-sub">A small interactive demo, not the game itself. Pick a tower, tap a glowing pad on the field, and watch the wave break on it.</p>
+          <p class="ch-sub">Choose a tower, then a build spot to defend the gate.</p>
+        </div>
+        <div id="battle"><canvas aria-label="Battle demonstration"></canvas>
+          <div id="pads" role="group" aria-label="Build spots"></div>
+          <div id="fallback" hidden>3D battle unavailable on this device. <a href="https://merge-defend-game.vercel.app">Play the game</a></div>
         </div>
         <div class="defend-ui">
           <div class="defend-picker" id="defend-picker" role="group" aria-label="Tower to place"></div>
@@ -165,7 +136,7 @@
             <div><dt>Enemies</dt><dd id="d-enemies">0</dd></div>
             <div><dt>Kingdom HP</dt><dd id="d-hp">100</dd></div>
           </dl>
-          <button id="defend-reset" type="button" class="btn ghost small">New wave</button>
+          <button id="defend-reset" type="button" class="btn ghost small">Reset demo</button>
         </div>
         <p class="disclaimer">Promotional demonstration with simplified rules and demo-only balance. The real game has eight tower classes, bosses, relics and twenty levels.</p>
         <div class="bestiary" aria-label="Some of the creatures you will face">

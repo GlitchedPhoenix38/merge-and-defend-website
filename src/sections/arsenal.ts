@@ -47,9 +47,15 @@ export class Arsenal {
     this.mount(TOWERS[0], 1, 'base');
   }
 
+  private release(model: TowerModel) {
+    model.group.removeFromParent();
+    model.sprite.mesh.geometry.dispose();
+    (model.sprite.mesh.material as THREE.Material).dispose();
+  }
+
   private mount(def: TowerDef, level: number, path: PathId) {
     if (this.outgoing) {
-      this.group.remove(this.outgoing.group);
+      this.release(this.outgoing);
       this.outgoing = null;
     }
     if (this.current) {
@@ -106,7 +112,7 @@ export class Arsenal {
   }
 
   update(t: number, dt: number, camera: THREE.Camera) {
-    this.swap = Math.min(1, this.swap + dt * 2.6);
+    this.swap = dt === 0 ? 1 : Math.min(1, this.swap + dt * 2.6);
     const s = this.swap;
     if (this.current) {
       const sc = this.outgoing ? THREE.MathUtils.smoothstep(s, 0.25, 1) : 1;
@@ -118,7 +124,7 @@ export class Arsenal {
       this.outgoing.group.scale.setScalar(Math.max(0.001, out));
       this.outgoing.group.position.y = (1 - out) * 0.6;
       if (s >= 1) {
-        this.group.remove(this.outgoing.group);
+        this.release(this.outgoing);
         this.outgoing = null;
       }
     }
