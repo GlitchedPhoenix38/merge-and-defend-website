@@ -151,6 +151,7 @@ export class DefenceDemo {
   private startWave() {
     this.spawned = 0;
     this.toSpawn = 5 + this.wave;
+    this.emitStats();
     this.spawnClock = 0;
   }
 
@@ -180,9 +181,9 @@ export class DefenceDemo {
     this.hp = 100;
     this.wave = 1;
     this.spawned = 0;
+    this.nextId = 0;
     this.elapsed = 0;
     this.startWave();
-    this.emitStats();
   }
 
   private emitStats() {
@@ -291,7 +292,6 @@ export class DefenceDemo {
         this.elapsed = 0;
         this.spawned = 0;
         this.startWave();
-        this.emitStats();
       }
     }
     if (this.hp <= 0) {

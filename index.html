@@ -59,18 +59,22 @@
     <main id="main">
       <!-- ---------------- OPENING ---------------- -->
       <section class="beat hero" id="top" data-beat="hero">
-        <h1 class="sr-only">Merge &amp; Defend</h1>
-        <img class="vista" fetchpriority="high" src="./assets/ui/realm.webp" alt="The castle above the valley" />
-        <div class="hero-actions">
-          <a href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener"><img src="./assets/ui/play.webp" alt="Play Merge &amp; Defend"></a>
-          <a href="#merge">Explore the kingdom <span>⌄</span></a>
+        <div class="vista">
+          <img class="landscape" fetchpriority="high" src="./film/1.webp" alt="" />
+          <video data-shot="1" muted playsinline preload="none" aria-hidden="true"></video>
+          <video data-shot="2" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="hero-actions">
+            <h1><img src="./film/crest.webp" alt="Merge &amp; Defend — Tower Defense" /></h1>
+            <a class="enter" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener"><img src="./assets/ui/play.webp" alt="Play Merge &amp; Defend"></a>
+            <button id="watch" type="button" aria-haspopup="dialog">Watch trailer</button>
+          </div>
+          <a class="explore" href="#merge">Explore the kingdom<span></span></a>
         </div>
       </section>
 
       <!-- ---------------- CHAPTER 1 · MERGE ---------------- -->
       <section class="beat chapter merge" id="merge" data-beat="merge" data-region="forest">
         <div class="ch-head">
-          <p class="ch-num">Chapter 1</p>
           <h2>The Art of Merging</h2>
           <p class="ch-sub">Tap two matching towers or drag one onto its twin. Keep merging to reach level 5.</p>
         </div>
@@ -86,20 +90,24 @@
 
       <!-- ---------------- CHAPTER 2 · ARSENAL ---------------- -->
       <section class="beat chapter arsenal" id="arsenal" data-beat="arsenal" data-region="forest">
-        <div class="ch-head">
-          <p class="ch-num">Chapter 2</p>
-          <h2>Explore the Arsenal</h2>
-          <p class="ch-sub">Choose a tower and a level. Specializations unlock at level 3.</p>
+        <div class="reveal">
+          <video data-shot="3" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="ch-head">
+            <h2>Explore the Arsenal</h2>
+            <p class="ch-sub">Choose a tower and level. Specializations unlock at level 3.</p>
+          </div>
         </div>
-        <ul class="class-picker" id="class-picker" role="group" aria-label="Tower classes"></ul>
+        <div class="class-picker" id="class-picker" role="group" aria-label="Tower classes"></div>
         <div class="arsenal-ui">
           <aside class="inspector" id="inspector" aria-live="polite">
             <div class="ins-art">
+              <span id="turn-hint" hidden>Drag to rotate</span>
               <img id="ins-image" src="./assets/towers/Archer/Archer-Level-1-Base.webp" alt="Archer tower at level 1" width="180" height="180" />
             </div>
             <div class="ins-body">
               <h3 id="ins-name">Archer</h3>
               <p id="ins-role"></p>
+              <button id="view-toggle" hidden type="button">View game art</button>
               <p class="ins-level-text" id="ins-level-text">Level 1 of 5</p>
               <div class="level-dots" id="ins-levels" role="group" aria-label="Tower level"></div>
               <div class="paths" id="ins-paths" role="group" aria-label="Specialization path"></div>
@@ -110,20 +118,24 @@
 
       <!-- ---------------- CHAPTER 3 · FOUR WORLDS ---------------- -->
       <section class="beat chapter worlds" id="worlds" data-beat="worlds" data-region="worlds">
-        <div class="ch-head">
-          <p class="ch-num">Chapter 3</p>
-          <h2>Four Worlds</h2>
-          <p class="ch-sub">Explore the twenty stages of the campaign.</p>
+        <div class="reveal">
+          <video data-shot="4" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="ch-head">
+            <h2>Four Worlds</h2>
+            <p class="ch-sub">Explore the twenty stages of the campaign.</p>
+          </div>
         </div>
-        <div id="map"></div><ul class="world-legend" id="world-legend" aria-label="Regions"></ul>
+        <div id="map" aria-live="polite"></div><div class="world-legend" id="world-legend" role="group" aria-label="Regions"></div>
       </section>
 
       <!-- ---------------- CHAPTER 4 · DEFEND ---------------- -->
       <section class="beat chapter defend" id="defend" data-beat="defend" data-region="forest">
-        <div class="ch-head">
-          <p class="ch-num">Chapter 4</p>
-          <h2>Defend the Kingdom</h2>
-          <p class="ch-sub">Choose a tower, then a build spot to defend the gate.</p>
+        <div class="reveal">
+          <video data-shot="5" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="ch-head">
+            <h2>Defend the Kingdom</h2>
+            <p class="ch-sub">Choose a tower, then tap a + to start the first wave.</p>
+          </div>
         </div>
         <div id="battle"><canvas aria-label="Battle demonstration"></canvas>
           <div id="pads" role="group" aria-label="Build spots"></div>
@@ -138,7 +150,7 @@
           </dl>
           <button id="defend-reset" type="button" class="btn ghost small">Reset demo</button>
         </div>
-        <p class="disclaimer">Promotional demonstration with simplified rules and demo-only balance. The real game has eight tower classes, bosses, relics and twenty levels.</p>
+        <p class="disclaimer">This demo uses simplified combat rules. Play the full game for all eight tower classes, relics and bosses.</p>
         <div class="bestiary" aria-label="Some of the creatures you will face">
           <p class="bestiary-title">Bosses</p>
           <ul class="bestiary-row" id="boss-row"></ul>
@@ -150,7 +162,6 @@
       <!-- ---------------- CHAPTER 5 · LEGACY ---------------- -->
       <section class="beat chapter legacy" id="legacy" data-beat="legacy" data-region="hero">
         <div class="ch-head">
-          <p class="ch-num">Chapter 5</p>
           <h2>Build Your Legacy</h2>
           <p class="ch-sub">Campaign and Infinite modes, the Royal Market, relics, achievements and a record of every run.</p>
         </div>
@@ -180,6 +191,7 @@
 
       <!-- ---------------- FINALE ---------------- -->
       <section class="beat finale" id="finale" data-beat="finale" data-region="hero">
+        <video data-shot="6" muted playsinline preload="none" aria-hidden="true"></video>
         <div class="finale-copy">
           <p class="eyebrow">The kingdom is yours to hold</p>
           <h2>Build. Merge. Defend.</h2>
@@ -197,6 +209,11 @@
       </section>
     </main>
 
+    <dialog id="trailer" aria-label="Kingdom trailer">
+      <video controls playsinline muted preload="none" aria-label="A silent tour from the castle road to the battlefield"></video>
+      <p role="alert" hidden>Trailer unavailable. Close to continue exploring.</p>
+      <form method="dialog"><button aria-label="Close trailer">×</button></form>
+    </dialog>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

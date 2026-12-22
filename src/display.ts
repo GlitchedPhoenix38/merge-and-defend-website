@@ -56,21 +56,42 @@ function stage(
       update(time, dt);
       renderer.render(scene, camera);
     }
-    new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
       if (entry.isIntersecting) frame = requestAnimationFrame(tick);
       host.classList.toggle('ready', entry.isIntersecting);
-    }).observe(host);
+    });
+    observer.observe(host);
     canvas.addEventListener('webglcontextlost', () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       host.classList.remove('ready');
     });
   }
   return { canvas, camera, run };
 }
 export function display(host: HTMLElement, sound: SoundBed) {
-  const { canvas, camera, run } = stage(host, 3.45, 3.05, 5, 1.05);
+  const { canvas, camera, run } = stage(host, 3.45, 3.25, 8, 1.14);
   const model = new Arsenal(sound, () => {});
+  const toggle = document.getElementById('view-toggle') as HTMLButtonElement;
+  const hint = document.getElementById('turn-hint')!;
+  function refresh() {
+    toggle.hidden = model.level !== 1;
+    hint.hidden = toggle.hidden || !model.showModel;
+    toggle.textContent = model.showModel ? 'View game art' : 'View 3D model';
+    canvas.tabIndex = hint.hidden ? -1 : 0;
+    canvas.setAttribute('aria-label', model.def.name + (hint.hidden ? ' game art' : ' model. Use left or right arrows to turn.'));
+  }
+  toggle.onclick = () => {
+    model.showModel = !model.showModel;
+    refresh();
+  };
+  canvas.onkeydown = (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      model.turn(event.key === 'ArrowLeft' ? -.32 : .32);
+    }
+  };
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     model.beginDrag(e.clientX);
@@ -82,7 +103,10 @@ export function display(host: HTMLElement, sound: SoundBed) {
     model.update(motion.matches ? 0 : t, motion.matches ? 0 : dt, camera),
   );
 
-  return model;
+  return { select(...selection: Parameters<Arsenal['select']>) {
+    model.select(...selection);
+    refresh();
+  } };
 }
 export function demo(
   host: HTMLElement,
@@ -91,7 +115,7 @@ export function demo(
 ) {
   const { run, camera } = stage(host, 26, 10, 21, 0.1);
   const game = new DefenceDemo(sound, stats);
-  game.setActive(true);
+
   run(game.group, (t, dt) => game.update(t, dt, camera));
   return game;
 }

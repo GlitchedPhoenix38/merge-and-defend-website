@@ -108,8 +108,7 @@ export class SoundBed {
         break;
       case 'merge':
         this.thump(t, 180, 0.3, 0.2);
-        this.chime(t + 0.06, 660);
-        this.chime(t + 0.16, 990);
+        this.burst(t + 0.04, 0.16, 1900, 490, 0.12, 'bandpass');
         break;
       case 'shot':
         this.burst(t, 0.12, 1800, 700, 0.08 * intensity, 'bandpass');
@@ -124,7 +123,7 @@ export class SoundBed {
         this.click(t);
         break;
       case 'select':
-        this.chime(t, 520);
+        this.click(t);
         break;
     }
   }
@@ -148,33 +147,7 @@ export class SoundBed {
   }
 
   private thump(t: number, hz: number, dur: number, level: number) {
-    const ctx = this.ctx!;
-    const o = ctx.createOscillator();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(hz, t);
-    o.frequency.exponentialRampToValueAtTime(hz * 0.5, t + dur);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(level, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(this.master!);
-    o.start(t);
-    o.stop(t + dur + 0.02);
-  }
-
-  /** A soft stone-on-stone chime, not a musical note. */
-  private chime(t: number, hz: number) {
-    const ctx = this.ctx!;
-    const o = ctx.createOscillator();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(hz, t);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.07, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-    o.connect(g).connect(this.master!);
-    o.start(t);
-    o.stop(t + 0.55);
+    this.burst(t, dur, hz * 2, hz * .65, level, 'lowpass');
   }
 
   private click(t: number) {

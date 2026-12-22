@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildTower, type TowerModel } from '../models/tower';
 import { TOWERS, MAX_LEVEL, BRANCH_LEVEL, type TowerDef, type PathId } from '../data/towers';
-import { damp } from '../core/math';
+import { miniature } from '../models/miniature';
 import type { SoundBed } from '../core/audio';
 
 /**
@@ -17,8 +17,11 @@ export class Arsenal {
   private current: TowerModel | null = null;
   private outgoing: TowerModel | null = null;
   private swap = 1;
-  private spin = 0;
-  private spinVel = 0;
+  private spin = .6;
+  private studies = new Map<string, THREE.Group>();
+  private study?: THREE.Group;
+  showModel = true;
+  turn(amount: number) { this.spin += amount; }
   private dragging = false;
   private lastX = 0;
   def: TowerDef = TOWERS[0];
@@ -66,6 +69,13 @@ export class Arsenal {
     m.group.scale.setScalar(this.outgoing ? 0.001 : 1);
     this.group.add(m.group);
     this.current = m;
+    if (this.study) this.study.visible = false;
+    if (!this.studies.has(def.id)) {
+      const study = miniature(def.id);
+      this.pedestal.add(study);
+      this.studies.set(def.id, study);
+    }
+    this.study = this.studies.get(def.id);
     this.def = def;
     this.level = level;
     this.path = path;
@@ -97,14 +107,14 @@ export class Arsenal {
   beginDrag(x: number) {
     this.dragging = true;
     this.lastX = x;
-    this.spinVel = 0;
+
   }
 
   drag(x: number) {
     if (!this.dragging) return;
     const dx = x - this.lastX;
     this.lastX = x;
-    this.spinVel += dx * 0.012;
+    this.turn(dx * 0.018);
   }
 
   endDrag() {
@@ -129,11 +139,11 @@ export class Arsenal {
       }
     }
 
-    // Idle spin plus momentum from drags
-    if (!this.dragging) this.spin += (0.2 + this.spinVel) * dt;
-    else this.spin += this.spinVel * dt;
-    this.spinVel = damp(this.spinVel, 0, 3, dt);
-
+    const showingStudy = this.level === 1 && this.showModel;
+    if (this.study) this.study.visible = showingStudy;
+    if (this.current) this.current.group.visible = !showingStudy;
+    if (this.outgoing && showingStudy) this.outgoing.group.visible = false;
+    if (!this.dragging) this.spin += .16 * dt;
     this.pedestal.rotation.y = this.spin;
     this.pedestal.position.y = Math.sin(t * 0.9) * 0.03;
   }

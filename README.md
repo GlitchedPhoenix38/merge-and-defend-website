@@ -2,17 +2,22 @@
 
 [Website](https://merge-and-defend-website.vercel.app/) · [Play the game](https://merge-defend-game.vercel.app/) · [Game source](https://github.com/GlitchedPhoenix38/tower_defence)
 
-The website uses the game's original painted title scene, Play button, tower art and campaign maps. Vite builds the static site. TypeScript drives the controls, and Three.js loads as the arsenal or battle approaches the viewport.
+Six silent scenes follow the road into the kingdom. The site uses the game’s original crest, Play button, tower art and campaign maps. Vite builds the static site. TypeScript drives the controls, and Three.js loads as the arsenal or battle approaches the viewport.
 
 ## Website tour
 
+- Scroll to approach the gate, jump to a chapter or open Watch trailer. Reduced motion and Save-Data use stills until an explicit trailer request.
+
 - Merge matching towers by tapping, dragging, or using Enter or Space. The tutorial supplies another matching tower after each merge so visitors can reach level five.
-- Inspect eight classes with five levels and two paths from level three. Drag the 3D pedestal to turn it.
+- Inspect eight classes with five levels and two paths from level three. Drag or use the arrow keys to turn a base model. Switch to game art to compare. Upgrades show the painted art.
 - Select a region to see its painted map and five campaign stages.
-- Choose a tower and a build spot in the promotional battle. The same spot can be used to replace a tower. Reset demo clears all placements.
+- Choose a tower and a build spot in the promotional battle. The same spot can be used to replace a tower. The first placement starts the wave. Reset demo clears all placements and waits for another placement.
 - Browse the bestiary, modes, Royal Market, relics and achievements.
 
 ## Source
+
+- [Cinematic plan](CINEMATIC_PLAN.md) and [asset manifest](ASSET_MANIFEST.md) cover the six source clips, derivatives and motion direction.
+- `src/journey.ts` handles scroll seeking and trailer controls. `src/models/miniature.ts` builds the eight base models.
 
 - `index.html` and `src/styles/site.css` provide the page, responsive layout and metadata.
 - `src/main.ts` connects the controls, tutorial, map, audio and fallback behavior.

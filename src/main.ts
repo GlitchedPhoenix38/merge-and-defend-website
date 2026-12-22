@@ -1,3 +1,4 @@
+import { journey } from './journey';
 import { SoundBed } from './core/audio';
 import { TOWERS, towerSprite, type PathId } from './data/towers';
 import { BOSSES, REGIONAL_ENEMIES } from './data/creatures';
@@ -53,6 +54,15 @@ function choose(i: number) {
     else if (levels[i] === 5) hint = 'Maximum level reached!';
     else {
       levels[i]++;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const from = board.children[a], to = board.children[i];
+        const dx = from.getBoundingClientRect().left - to.getBoundingClientRect().left;
+        to.animate([
+          { transform: 'translateX(' + dx + 'px) scale(.85)' },
+          { transform: 'scale(1.1)', offset: .7 },
+          { transform: 'scale(1)' }
+        ], { duration: 360, easing: 'ease-out' });
+      }
       // Supply a matching reinforcement so the tutorial can always be completed.
       levels[a] = levels[i];
       sound.play('merge');
@@ -79,6 +89,7 @@ classes.forEach((_, i) => {
     if (selected >= 0) choose(i);
   };
   b.ondragend = () => {
+    if (selected >= 0) el('merge-hint').textContent = 'Choose a matching pair.';
     selected = -1;
     mark(board, -1);
   };
@@ -196,6 +207,11 @@ else {
       const model = display(art, sound);
       updateModel = () => model.select(TOWERS[tower], level, path);
       updateModel();
+      art.querySelector('canvas')!.addEventListener('webglcontextlost', () => {
+        el('view-toggle').hidden = true;
+        el('turn-hint').hidden = true;
+        updateModel = undefined;
+      });
     } catch {
       art.classList.remove('ready');
     }
@@ -224,6 +240,7 @@ else {
       mark(picker, 0);
       const pads = [0, 1, 2].map((i) =>
         button(el('pads'), '+', () => {
+          game.setActive(true);
           game.place(i);
           pads[i].textContent = '↻';
           pads[i].setAttribute(
@@ -233,6 +250,8 @@ else {
         }),
       );
       function resetPads() {
+        game.setActive(false);
+        el('d-enemies').textContent = '0';
         pads.forEach((b, i) => {
           b.textContent = '+';
           b.setAttribute('aria-label', 'Build at spot ' + (i + 1));
@@ -252,3 +271,4 @@ else {
     }
   });
 }
+journey();
