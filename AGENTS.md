@@ -13,7 +13,8 @@ This repository contains the interactive promotional website for the **Merge & D
 - The site uses Vite, TypeScript, and Three.js. Keep source files and local asset paths compatible with the current project structure.
 - Keep the experience usable on desktop and mobile. Preserve accessible labels, keyboard behavior, reduced-motion or low-capability fallbacks, and the existing WebGL fallback when changing the interactive scene.
 - Do not invent game features, tower classes, regions, URLs, or project status. Verify claims against the current site or ask only if the missing fact cannot be inferred.
-- Do not add audio, analytics, external services, or dependencies unless they serve the requested task. Never commit secrets.
+- Preserve the current audio policy: sound is off until the visitor enables it, and the existing sounds are non-musical. Do not add background music or instrument sounds; follow the user's halal-audio requirement.
+- Do not add analytics, external services, or dependencies unless they serve the requested task. Never commit secrets.
 - Follow explicit branch and delivery instructions from the user and repo. The current default branch is `main`; do not assume that direct pushes, pull requests, or deployment are authorized if a task does not specify the workflow.
 - Run the relevant existing checks for code changes when useful. Available scripts are listed in `package.json`. Report exactly which checks ran; don't claim tests were run when they were not.
 - At a meaningful handoff, update `PROJECT_STATUS.md` briefly with the actual state, next action, blockers, and branch/commit/PR details.
