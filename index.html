@@ -4,8 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#081b19" />
-    <link rel="preload" as="image" href="./film/1.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="./film/crest.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="./assets/ui/realm.webp" fetchpriority="high" />
     <title>Merge &amp; Defend · Build. Merge. Defend the Kingdom.</title>
     <meta
       name="description"
@@ -96,20 +95,19 @@
             width="1672"
             height="941"
             fetchpriority="high"
-            src="./film/1.webp"
+            src="./assets/ui/realm.webp"
             alt=""
           />
-          <video data-shot="1" muted playsinline preload="none" aria-hidden="true"></video>
-          <video data-shot="2" muted playsinline preload="none" aria-hidden="true"></video>
+          <img
+            class="journey-detail"
+            width="880"
+            height="443"
+            src="./assets/art/enchanted-forest.webp"
+            alt=""
+            aria-hidden="true"
+          />
           <div class="hero-actions">
-            <h1>
-              <img
-                width="555"
-                height="403"
-                src="./film/crest.webp"
-                alt="Merge &amp; Defend — Tower Defense"
-              />
-            </h1>
+            <h1 class="sr-only">Merge &amp; Defend — Tower Defense</h1>
             <a
               class="enter"
               href="https://merge-defend-game.vercel.app"
@@ -121,7 +119,6 @@
                 src="./assets/ui/play.webp"
                 alt="Play Merge &amp; Defend"
             /></a>
-            <button id="watch" hidden type="button" aria-haspopup="dialog">Watch trailer</button>
           </div>
           <a class="explore" href="#merge">Scroll to enter<span></span></a>
         </div>
@@ -148,7 +145,11 @@
 
       <section class="chapter" id="arsenal" data-deferred>
         <div class="reveal">
-          <video data-shot="3" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="scene-art arsenal-scene" aria-hidden="true">
+            <img src="./assets/towers/Archer/Archer-Level-5-Path-B-Multishot.webp" alt="" loading="lazy" />
+            <img src="./assets/towers/Cannon/Cannon-Level-5-Path-A-Demolition.webp" alt="" loading="lazy" />
+            <img src="./assets/towers/Fire-Mage/Fire-Mage-Level-5-Path-A-Inferno.webp" alt="" loading="lazy" />
+          </div>
           <div class="ch-head">
             <p class="kicker">Eight tower classes</p>
             <h2>The Arsenal</h2>
@@ -159,7 +160,12 @@
 
       <section class="chapter" id="worlds" data-deferred>
         <div class="reveal">
-          <video data-shot="4" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="scene-art worlds-scene" aria-hidden="true">
+            <img src="./assets/art/enchanted-forest.webp" alt="" loading="lazy" />
+            <img src="./assets/art/venom-marshes.webp" alt="" loading="lazy" />
+            <img src="./assets/art/emberlands.webp" alt="" loading="lazy" />
+            <img src="./assets/art/shadowfall-kingdom.webp" alt="" loading="lazy" />
+          </div>
           <div class="ch-head">
             <p class="kicker">The campaign · 20 stages</p>
             <h2>Four Worlds</h2>
@@ -173,7 +179,11 @@
 
       <section class="chapter" id="defend" data-deferred>
         <div class="reveal">
-          <video data-shot="5" muted playsinline preload="none" aria-hidden="true"></video>
+          <div class="scene-art defend-scene" aria-hidden="true">
+            <img class="defend-map" src="./assets/art/enchanted-forest.webp" alt="" loading="lazy" />
+            <img class="defend-tower tower-left" src="./assets/towers/Archer/Archer-Level-4-Path-B-Multishot.webp" alt="" loading="lazy" />
+            <img class="defend-tower tower-right" src="./assets/towers/Cannon/Cannon-Level-4-Path-A-Demolition.webp" alt="" loading="lazy" />
+          </div>
           <div class="ch-head">
             <p class="kicker">Playable demo</p>
             <h2>Defend the Kingdom</h2>
@@ -199,15 +209,16 @@
         <div id="treasury"></div>
       </section>
       <section class="finale" id="finale" data-deferred>
-        <video data-shot="6" muted playsinline preload="none" aria-hidden="true"></video>
+        <img
+          class="finale-art"
+          width="1672"
+          height="941"
+          src="./assets/ui/realm.webp"
+          alt=""
+          loading="lazy"
+          aria-hidden="true"
+        />
         <div class="finale-copy">
-          <img
-            width="555"
-            height="403"
-            src="./film/crest.webp"
-            alt="Merge &amp; Defend"
-            loading="lazy"
-          />
           <h2>The kingdom awaits</h2>
           <a class="play" href="https://merge-defend-game.vercel.app" target="_blank" rel="noopener"
             >Play Now</a
@@ -222,17 +233,6 @@
       <a href="https://merge-defend-game.vercel.app">Full game</a>
       <a href="#top">Back to top ↑</a>
     </footer>
-    <dialog id="trailer" aria-label="Kingdom trailer">
-      <video
-        controls
-        playsinline
-        muted
-        preload="none"
-        aria-label="A silent tour from the castle road to the battlefield"
-      ></video>
-      <p role="alert" hidden>Trailer unavailable. Close to continue exploring.</p>
-      <form method="dialog"><button aria-label="Close trailer">×</button></form>
-    </dialog>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

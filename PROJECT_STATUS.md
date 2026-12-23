@@ -1,8 +1,8 @@
 # Project status
 
-**23 December 2026 · main · Direct Vercel delivery**
+**23 December 2026 · `fix/owned-smooth-cinematics` · [draft PR #1](https://github.com/GlitchedPhoenix38/merge-and-defend-website/pull/1)**
 
-- [Production](https://merge-and-defend-website.vercel.app/) · Baseline `3442bc9`, media `e1093c8`, playable redesign `2edc34b`. This follow-up prioritizes opening artwork, defers background loads and records production QA. No PR. The game and playbook remain unchanged.
-- Six 24 fps shots, WebCodecs cache and trailer, 88 painted tower forms, two illustrated roads and five demo waves, campaign, bestiary and legacy. Opt-in filtered environmental noise. [Assets](ASSET_MANIFEST.md) · [Restoration](RESTORATION.md) · [Checks](QA.md).
-- Verified production redesign in Chromium, including 37 matched files. Three local browser engines, nine viewports. The Firefox headless audio device remained suspended and the unavailable notice appeared.
-- **Next** · Measure cold load on an unproxied connection. The lab proxy showed long initial response times. Test extended reversing and thermal behavior on physical iPhones and low-memory Android, plus touchpad input on a high-refresh laptop. Check audio output on hardware. No field metrics. Source detail is limited by the original 360p footage.
+- `8aba229` replaced the generated film with owned paintings, scroll-driven transforms and a reduced-motion fallback. This follow-up fixes cropped portrait titles, separates the opening links and positions the closing invitation below the painted logo. No new assets, dependencies or audio changes.
+- Local production build passed typecheck, build and diff checks. Headless Chromium 133 checked nine viewports from 320×568 through 1440×900, including 568×320 and 844×390. No horizontal overflow, broken images or site console errors observed. Reviewed chapter screenshots, forward/reverse dissolve and reduced motion. Emulated touch opened the menu and merged two Archers at 390×844 and 844×390.
+- A four-second scripted forward/reverse opening scroll at 390×844 produced 240 animation-frame intervals, p95 16.7 ms. This measures local callback timing only. QA.md film measurements concern the retired implementation.
+- **Next** · Check the [branch preview](https://merge-and-defend-website-git-fix-owne-f62f5c-pvtabdullah99-4750.vercel.app/) on a physical phone in both orientations, including slow drags, fast flicks and browser bar resizing. Vercel redirected unauthenticated requests to sign-in. Keep the PR draft and preview only until explicit owner approval to merge and publish. Verify the live site after authorized deployment.
