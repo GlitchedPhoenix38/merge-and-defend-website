@@ -276,9 +276,9 @@ footer a:hover,
 }
 .hero-actions {
   position: absolute;
-  bottom: 7%;
+  bottom: calc(2.5% + 72px);
   left: 50%;
-  width: min(350px, 34vw);
+  width: min(350px, 34vw, 40svh);
   text-align: center;
   opacity: var(--title, 1);
   transform: translateX(-50%) scale(calc(0.9 + var(--title, 1) * 0.1));
@@ -647,9 +647,9 @@ footer a:hover,
   width: 26%;
 }
 .finale {
-  min-height: 90svh;
+  min-height: max(90svh, 550px, 52vw);
   display: grid;
-  align-items: center;
+  align-items: end;
   padding: 8vh 6%;
   --scene-progress: 0.5;
   background: #071714;
@@ -659,13 +659,11 @@ footer a:hover,
     translate3d(calc((0.5 - var(--scene-progress)) * 3%), calc((0.5 - var(--scene-progress)) * 2%), 0);
 }
 .finale::after {
-  background:
-    linear-gradient(var(--ink), transparent 22%, transparent 82%, var(--ink)),
-    linear-gradient(90deg, #051d19ab, transparent 66%);
+  background: linear-gradient(var(--ink), transparent 19%, transparent 42%, #061a17c9 70%, var(--ink));
 }
 .finale-copy {
   text-align: center;
-  max-width: min(42vw, 62svh);
+  max-width: 100%;
   text-shadow: 0 1px 7px #000;
 }
 .finale h2 {
@@ -834,8 +832,8 @@ footer .brand {
 }
 @media (max-aspect-ratio: 4/5) {
   .hero-actions {
-    bottom: 12%;
-    width: min(58%, 32svh);
+    bottom: max(12%, 68px);
+    width: min(64%, 36svh);
   }
   .enter {
     width: 100%;
@@ -843,24 +841,14 @@ footer .brand {
   .explore {
     bottom: 1%;
   }
-  .finale {
-    background-position: 74% 50%;
-    align-items: end;
-  }
+  /* The title is painted into the landscape. Limit its crop on tall screens. */
+  .landscape,
   .finale-art {
-    object-position: 74% 50%;
+    height: min(100%, 138vw);
+    mask-image: linear-gradient(black 72%, transparent);
   }
-  .finale-copy {
-    max-width: 100%;
-  }
-  .finale::after {
-    background: linear-gradient(
-      var(--ink),
-      transparent 19%,
-      transparent 32%,
-      #061a17b8 68%,
-      var(--ink)
-    );
+  .landscape {
+    top: clamp(0px, 100svh - 138vw, var(--bar));
   }
 }
 @media (max-width: 370px) {
@@ -876,8 +864,9 @@ footer .brand {
     --bar: 48px;
   }
   .hero-actions {
-    width: 51svh;
-    top: 54%;
+    width: 46svh;
+    top: 57%;
+    bottom: auto;
   }
   .explore {
     font-size: 11px;
