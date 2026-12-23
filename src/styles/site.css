@@ -83,7 +83,6 @@ h3 {
 }
 .kicker,
 .explore,
-#watch,
 .progress,
 .text-link {
   font-size: 14px;
@@ -217,10 +216,7 @@ footer a:hover,
   filter: brightness(1.18);
 }
 .hero {
-  height: 390svh;
-}
-.stills .hero {
-  height: auto;
+  height: 285svh;
 }
 .vista,
 .reveal,
@@ -234,11 +230,13 @@ footer a:hover,
   top: 0;
   height: 100svh;
   min-height: 330px;
-  --focus: 75%;
+  --journey-progress: 0;
+  --detail-progress: 0;
 }
 .landscape,
-[data-shot],
-.frames,
+.journey-detail,
+.scene-art,
+.finale-art,
 .vista::after,
 .reveal::after,
 .finale::after {
@@ -250,25 +248,24 @@ footer a:hover,
   z-index: -2;
   pointer-events: none;
 }
-[data-shot],
-.frames {
-  opacity: 0;
+.landscape,
+.journey-detail,
+.finale-art {
+  object-fit: cover;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
 }
-.decoded {
-  opacity: 1;
+.landscape {
+  object-position: 50% center;
+  transform: scale(calc(1.015 + var(--journey-progress) * 0.12))
+    translate3d(calc(var(--journey-progress) * -2.8%), calc(var(--journey-progress) * -1.2%), 0);
 }
-.vista :is(.landscape, video, canvas) {
-  object-position: var(--focus) center;
-}
-.vista .decoded {
-  opacity: var(--approach, 0);
-}
-.vista .gate.decoded,
-.vista .decoded[data-shot='2'] {
-  opacity: var(--gate, 0);
-}
-.stills :is([data-shot], .frames) {
-  display: none;
+.journey-detail {
+  z-index: -1;
+  opacity: var(--detail-progress);
+  object-position: center;
+  transform: scale(calc(1.16 - var(--detail-progress) * 0.1))
+    translate3d(0, calc((1 - var(--detail-progress)) * 2%), 0);
 }
 .vista::after,
 .reveal::after,
@@ -279,14 +276,13 @@ footer a:hover,
 }
 .hero-actions {
   position: absolute;
-  top: 51%;
-  left: 6.5%;
-  width: min(39vw, 64svh);
+  bottom: 7%;
+  left: 50%;
+  width: min(350px, 34vw);
   text-align: center;
   opacity: var(--title, 1);
-  transform: translateY(-50%) scale(calc(0.86 + var(--title, 1) * 0.14));
+  transform: translateX(-50%) scale(calc(0.9 + var(--title, 1) * 0.1));
 }
-h1 img,
 .enter img {
   display: block;
   width: 100%;
@@ -294,32 +290,15 @@ h1 img,
 }
 .enter {
   display: block;
-  width: 57%;
-  margin: -3% auto 0;
+  width: 100%;
+  margin: 0 auto;
 }
-#watch,
 .explore {
   color: #fff7dc;
   text-shadow:
     0 1px 4px #000,
     0 1px 10px black;
 }
-#watch {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 13px;
-  padding: 6px 18px;
-  background: #051c18de;
-  border-block: 1px solid #f9d590b0;
-}
-#watch::before {
-  content: '';
-  border: 6px solid transparent;
-  border-left: 10px solid var(--gold);
-  margin-right: -6px;
-}
-#watch:hover,
 .explore:hover {
   color: #ffda86;
 }
@@ -341,43 +320,13 @@ h1 img,
   border: solid var(--gold);
   border-width: 0 2px 2px 0;
 }
-dialog {
-  background: #04120e;
-  padding: 0;
-  width: min(1150px, 95vw, 155svh);
-  border: 1px solid var(--edge);
-  color: inherit;
-}
-dialog::backdrop {
-  background: #020a10ed;
-}
-dialog video {
-  width: 100%;
-  aspect-ratio: 16/9;
-  display: block;
-}
-dialog button {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  font-size: 29px;
-  width: 44px;
-  height: 44px;
-  background: #081b19de;
-}
-dialog p {
-  padding: 16px;
-}
-body:has(dialog[open]) {
-  overflow: hidden;
-}
 .inset {
   padding-inline: max(5vw, 50vw - 590px);
 }
 .merge {
   background:
     linear-gradient(var(--ink), #071813cd 32%, #071813dd 75%, var(--ink)),
-    url('/film/2.webp') center/cover;
+    url('/assets/art/enchanted-forest.webp') center/cover;
   padding-block: clamp(65px, 10vw, 180px);
 }
 .lesson,
@@ -452,16 +401,86 @@ body:has(dialog[open]) {
   align-items: end;
   text-align: center;
   margin-bottom: 32px;
-  background: center/cover;
+  --scene-progress: 0.5;
+  background: #071714;
 }
-#arsenal .reveal {
-  background-image: url('/film/3.webp');
+.scene-art {
+  z-index: -2;
+  backface-visibility: hidden;
+  will-change: transform;
+  transform: translate3d(0, calc((0.5 - var(--scene-progress)) * 5%), 0) scale(1.08);
 }
-#worlds .reveal {
-  background-image: url('/film/4.webp');
+.arsenal-scene {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(18px, 6vw, 110px);
+  padding: clamp(24px, 5vw, 80px) 7% 7%;
+  background:
+    radial-gradient(circle at 50% 88%, #d8aa5d4f, transparent 28%),
+    linear-gradient(145deg, #173f32, #071714 62%);
 }
-#defend .reveal {
-  background-image: url('/film/5.webp');
+.arsenal-scene::before {
+  position: absolute;
+  inset: 12% 6% 8%;
+  content: '';
+  border: 1px solid #d7b76c55;
+  box-shadow: inset 0 0 80px #0009;
+}
+.arsenal-scene img {
+  width: min(24%, 300px);
+  max-height: 72%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 18px #000b);
+}
+.arsenal-scene img:nth-child(2) {
+  width: min(29%, 350px);
+  transform: translateY(-5%);
+}
+.worlds-scene {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 5px;
+  background: #071714;
+}
+.worlds-scene img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  filter: saturate(1.06) contrast(1.03);
+}
+.worlds-scene img:nth-child(odd) {
+  transform: translateX(calc((0.5 - var(--scene-progress)) * 4%)) scale(1.04);
+}
+.worlds-scene img:nth-child(even) {
+  transform: translateX(calc((var(--scene-progress) - 0.5) * 4%)) scale(1.04);
+}
+.defend-scene {
+  overflow: hidden;
+}
+.defend-map {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1.12 - var(--scene-progress) * 0.05));
+}
+.defend-tower {
+  position: absolute;
+  bottom: 2%;
+  width: min(25%, 290px);
+  max-height: 70%;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 16px #000c);
+}
+.tower-left {
+  left: 8%;
+  transform: translate3d(calc((0.5 - var(--scene-progress)) * 28px), 0, 0);
+}
+.tower-right {
+  right: 8%;
+  transform: translate3d(calc((var(--scene-progress) - 0.5) * 28px), 0, 0);
 }
 .reveal::after {
   background: linear-gradient(
@@ -632,7 +651,12 @@ body:has(dialog[open]) {
   display: grid;
   align-items: center;
   padding: 8vh 6%;
-  background: url('/film/6.webp') center/cover;
+  --scene-progress: 0.5;
+  background: #071714;
+}
+.finale-art {
+  transform: scale(1.08)
+    translate3d(calc((0.5 - var(--scene-progress)) * 3%), calc((0.5 - var(--scene-progress)) * 2%), 0);
 }
 .finale::after {
   background:
@@ -643,9 +667,6 @@ body:has(dialog[open]) {
   text-align: center;
   max-width: min(42vw, 62svh);
   text-shadow: 0 1px 7px #000;
-}
-.finale-copy img {
-  width: 90%;
 }
 .finale h2 {
   font-size: clamp(25px, 2.3vw, 42px);
@@ -751,8 +772,7 @@ footer .brand {
     min-height: 3em;
   }
   .kicker,
-  .explore,
-  #watch {
+  .explore {
     font-size: 12px;
   }
   .ch-head .kicker {
@@ -814,31 +834,11 @@ footer .brand {
 }
 @media (max-aspect-ratio: 4/5) {
   .hero-actions {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: none;
-  }
-  h1 {
-    position: absolute;
-    top: calc(var(--bar) + 2svh);
-    width: min(83%, 52svh);
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 12%;
+    width: min(58%, 32svh);
   }
   .enter {
-    position: absolute;
-    bottom: 18%;
-    width: min(57%, 30svh);
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  #watch {
-    position: absolute;
-    bottom: 12%;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
+    width: 100%;
   }
   .explore {
     bottom: 1%;
@@ -847,8 +847,7 @@ footer .brand {
     background-position: 74% 50%;
     align-items: end;
   }
-  .finale video,
-  .finale canvas {
+  .finale-art {
     object-position: 74% 50%;
   }
   .finale-copy {
@@ -883,9 +882,6 @@ footer .brand {
   .explore {
     font-size: 11px;
     bottom: 0;
-  }
-  #watch {
-    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -945,14 +941,26 @@ footer .brand {
 [data-deferred] .workbench {
   background-image: none !important;
 }
-h1 img,
-.enter img,
-.finale-copy img {
+.enter img {
   height: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .reveal .decoded,
-  .finale .decoded {
-    transition: opacity 0.22s ease-out;
+  .journey-detail {
+    transition: opacity 0.08s linear;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: 100svh;
+  }
+  .landscape,
+  .journey-detail,
+  .scene-art,
+  .scene-art img,
+  .finale-art {
+    transform: none !important;
+  }
+  .journey-detail {
+    display: none;
   }
 }

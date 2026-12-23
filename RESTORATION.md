@@ -1,5 +1,7 @@
 # Restoring the six kingdom shots
 
+> **Retired pipeline.** These generated 640×360 sources and their upscaled derivatives are no longer used or shipped by the website. The live journey now uses owned game paintings with browser-rendered motion. This document remains only to preserve provenance for the removed files.
+
 The source is the owner's approved `Merge_and_Defend_Originals.zip`. Each original has H.264 video at 640×360 and 24 fps plus AAC. The six video streams run exactly 50 seconds. All 1,200 frames retain their order and timing. Only video enters the pipeline.
 
 ## Decisions
